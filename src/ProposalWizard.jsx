@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Bike, Check, CheckCircle2, CircleHelp, ShieldCheck, Sparkles, Wallet } from "lucide-react";
 import { models, availableTerms } from "./catalog";
+
+const standardTerms = [12, 18, 24, 36, 48, 60, 80];
 import { officialPrices, officialCatalogUpdatedAt, officialCatalogSource } from "./officialCatalog";
 
 export default function ProposalWizard({ seller, onBack }) {
@@ -13,7 +15,7 @@ export default function ProposalWizard({ seller, onBack }) {
   });
   const [errors, setErrors] = useState({});
   const update = (key, value) => setForm(old => ({ ...old, [key]: value }));
-  const terms = availableTerms[form.model] || [];
+  const terms = availableTerms[form.model]?.length ? availableTerms[form.model] : standardTerms;
   const modelPrices = officialPrices[form.model];
   const selectedPlanPrices = modelPrices?.[form.plan];
   const showOfficialPrice = Boolean(modelPrices && selectedPlanPrices && Number(form.term) === modelPrices.term);
@@ -105,7 +107,7 @@ export default function ProposalWizard({ seller, onBack }) {
           </label>
           <label className="field full">Prazo desejado (em meses)
             {terms.length ? <select value={form.term} onChange={e => update("term", e.target.value)}><option value="">Selecione o prazo</option>{terms.map(t => <option key={t} value={t}>{t} meses</option>)}</select> : <input type="number" min="1" max="120" placeholder="Ex.: 80" value={form.term} onChange={e => update("term", e.target.value)}/>}
-            <small className="hint">{terms.length ? "Prazos cadastrados para este modelo." : "A Honda divulga prazos de 12, 18, 24, 36, 48, 60 e 80 meses para estes planos, sujeitos à disponibilidade do modelo."}</small>{errors.term && <small className="error">{errors.term}</small>}
+            <small className="hint">"Selecione uma das opções de prazo. A disponibilidade será confirmada pelo consultor conforme o modelo e o plano."</small>{errors.term && <small className="error">{errors.term}</small>}
           </label>
           {showOfficialPrice ? <div className="notice full" style={{display:"block"}}>
             <strong>Parcela oficial Honda | {planLabel} | {modelPrices.term}x</strong>
