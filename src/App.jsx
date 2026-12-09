@@ -27,6 +27,7 @@ function App() {
   const [showWizard, setShowWizard] = useState(false);
   const [publicProfile, setPublicProfile] = useState(null);
   const [publicLoading, setPublicLoading] = useState(false);
+  const [uploading, setUploading] = useState({ avatar: false, cover: false });
 
   useEffect(() => {
     const change = () => { setRoute(readRoute()); setShowWizard(false); };
@@ -91,6 +92,30 @@ function App() {
         go("painel");
       }
     } catch (err) { setError(err.message || "Não foi possível concluir."); }
+  }
+
+  async function uploadImage(kind, file) {
+    if (!file) return;
+    setError(""); setNotice("");
+    if (!file.type.startsWith("image/")) { setError("Escolha um arquivo de imagem."); return; }
+    if (file.size > 5 * 1024 * 1024) { setError("A imagem deve ter no máximo 5 MB."); return; }
+    const extension = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    const path = profile.id + "/" + kind + "-" + Date.now() + "." + extension;
+    setUploading(old => ({ ...old, [kind]: true }));
+    try {
+      const { error: uploadError } = await supabase.storage.from("vendor-assets").upload(path, file, {
+        cacheControl: "3600", contentType: file.type, upsert: false
+      });
+      if (uploadError) throw uploadError;
+      const { data } = supabase.storage.from("vendor-assets").getPublicUrl(path);
+      const field = kind === "avatar" ? "avatar_url" : "cover_url";
+      setEditing(old => ({ ...old, [field]: data.publicUrl }));
+      setNotice("Imagem enviada! Clique em “Salvar personalização” para publicar na sua página.");
+    } catch (err) {
+      setError(err.message || "Não foi possível enviar a imagem.");
+    } finally {
+      setUploading(old => ({ ...old, [kind]: false }));
+    }
   }
 
   async function saveProfile(event) {
@@ -169,13 +194,21 @@ function App() {
       <label>WhatsApp comercial<input required value={editing.whatsapp} onChange={e=>setEditing({...editing,whatsapp:e.target.value})}/></label>
       <label>Cidade<input value={editing.city} onChange={e=>setEditing({...editing,city:e.target.value})}/></label>
       <label className="wide">Apresentação<textarea rows="3" value={editing.bio} onChange={e=>setEditing({...editing,bio:e.target.value})} placeholder="Conte como você pode ajudar o cliente."/></label>
-      <label className="wide">URL da foto de perfil<input value={editing.avatar_url} onChange={e=>setEditing({...editing,avatar_url:e.target.value})} placeholder="https://..."/></label>
-      <label className="wide">URL da imagem de capa<input value={editing.cover_url} onChange={e=>setEditing({...editing,cover_url:e.target.value})} placeholder="https://..."/></label>
+      <label className="wide image-upload-field">Foto de perfil
+        <input type="file" accept="image/*" onChange={e=>uploadImage("avatar",e.target.files?.[0])} disabled={uploading.avatar}/>
+        <small>{uploading.avatar ? "Enviando foto..." : "Escolha uma imagem do celular ou computador (máx. 5 MB)."}</small>
+        {editing.avatar_url && <img className="upload-preview avatar-upload-preview" src={editing.avatar_url} alt="Prévia da foto de perfil"/>}
+      </label>
+      <label className="wide image-upload-field">Imagem de capa
+        <input type="file" accept="image/*" onChange={e=>uploadImage("cover",e.target.files?.[0])} disabled={uploading.cover}/>
+        <small>{uploading.cover ? "Enviando capa..." : "Escolha uma imagem para o fundo da sua página (máx. 5 MB)."}</small>
+        {editing.cover_url && <img className="upload-preview cover-upload-preview" src={editing.cover_url} alt="Prévia da imagem de capa"/>}
+      </label>
       <label>Cor principal<input type="color" value={editing.theme_primary} onChange={e=>setEditing({...editing,theme_primary:e.target.value})}/></label>
       <label>Cor de fundo<input type="color" value={editing.theme_background} onChange={e=>setEditing({...editing,theme_background:e.target.value})}/></label>
       <label>Cor do texto<input type="color" value={editing.theme_text} onChange={e=>setEditing({...editing,theme_text:e.target.value})}/></label>
       <label>Texto do botão<input value={editing.button_text} onChange={e=>setEditing({...editing,button_text:e.target.value})}/></label>
-    </div><div className="editor-preview" style={{"--brand":editing.theme_primary,"--page-bg":editing.theme_background,"--ink":editing.theme_text}}><div className="preview-dot" style={{background:editing.theme_primary}}/><strong>{editing.display_name}</strong><span>{editing.city}</span><p>{editing.bio||"Sua apresentação aparecerá aqui."}</p><button type="button" style={{background:editing.theme_primary}}>{editing.button_text}</button></div><button className="primary-btn full-btn" type="submit">Salvar personalização</button></form>}
+    </div><div className="editor-preview" style={{"--brand":editing.theme_primary,"--page-bg":editing.theme_background,"--ink":editing.theme_text}}><div className="preview-dot" style={{background:editing.theme_primary}}/>{editing.avatar_url&&<img className="upload-preview avatar-upload-preview" src={editing.avatar_url} alt="Prévia do perfil"/>}{editing.cover_url&&<img className="upload-preview cover-upload-preview" src={editing.cover_url} alt="Prévia da capa"/>}<strong>{editing.display_name}</strong><span>{editing.city}</span><p>{editing.bio||"Sua apresentação aparecerá aqui."}</p><button type="button" style={{background:editing.theme_primary}}>{editing.button_text}</button></div><button className="primary-btn full-btn" type="submit">Salvar personalização</button></form>}
     {profile.role==="admin"&&<button className="secondary-btn admin-link" onClick={()=>go("admin")}><LayoutDashboard size={17}/> Abrir administração</button>}</section></main>;
 }
 export default App;
