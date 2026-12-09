@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ArrowRight, ArrowUpRight, Bike, CheckCircle2, CircleUserRound, LayoutDashboard, Link2, LogOut, Palette, ShieldCheck, Smartphone, SlidersHorizontal, Store, UserCheck, XCircle } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Bike, CheckCircle2, ChevronRight, CircleUserRound, LayoutDashboard, Link2, LogOut, MessageCircle, Palette, ShieldCheck, Smartphone, SlidersHorizontal, Store, UserCheck, XCircle } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 import ProposalWizard from "./ProposalWizard";
 import "./styles.css";
@@ -152,22 +152,46 @@ function App() {
     if (publicLoading) return <div className="platform-loading">Carregando página...</div>;
     if (showWizard && publicProfile) return <ProposalWizard seller={publicProfile} onBack={() => setShowWizard(false)}/>;
     if (!publicProfile) return <main className="platform-shell"><section className="setup-card"><h1>Página não encontrada</h1><p>Este endereço não existe ou o vendedor ainda não foi aprovado.</p><button className="primary-btn" onClick={() => go("home")}>Voltar ao início</button></section></main>;
-    return <main className="public-profile" style={{"--brand":publicProfile.theme_primary,"--page-bg":publicProfile.theme_background,"--ink":publicProfile.theme_text}}>
-      <header className="seller-nav"><div className="seller-brand"><span className="seller-brand-mark"><Bike size={19}/></span><div><strong>{publicProfile.display_name}</strong><small>CONSULTOR(A) HONDA</small></div></div><a href={"https://wa.me/"+normalizeBrazilWhatsapp(publicProfile.whatsapp)} target="_blank" rel="noreferrer"><span>Falar com consultor</span><ArrowUpRight size={16}/></a></header>
-      <section className="seller-hero" style={publicProfile.cover_url ? {backgroundImage:"linear-gradient(90deg,rgba(10,10,14,.86),rgba(10,10,14,.35)),url("+publicProfile.cover_url+")"} : {}}>
-        <div className="seller-hero-inner">
-          <div className="seller-profile-photo">{publicProfile.avatar_url ? <img src={publicProfile.avatar_url} alt={"Foto de "+publicProfile.display_name}/> : <CircleUserRound size={52}/>}</div>
-          <span className="seller-kicker">SEU PRÓXIMO PASSO COMEÇA AQUI</span>
-          <h1>Encontre sua próxima <em>Honda.</em></h1>
-          <p className="seller-name">{publicProfile.display_name} {publicProfile.city ? "• "+publicProfile.city : ""}</p>
-          <p className="seller-bio">{publicProfile.bio || "Atendimento personalizado para ajudar você a planejar sua próxima Honda."}</p>
-          <button className="seller-main-cta" onClick={() => setShowWizard(true)}>{publicProfile.button_text || "Montar minha proposta"} <ArrowRight size={18}/></button>
-          <span className="seller-secure"><ShieldCheck size={15}/> Atendimento direto com seu consultor</span>
+    const whatsappUrl = "https://wa.me/" + normalizeBrazilWhatsapp(publicProfile.whatsapp);
+    const featuredModels = ["Pop 110i ES","Biz 125","CG 160 Fan","CG 160 Titan","NXR 160 Bros","Sahara 300"];
+    return <main className="public-profile storefront" style={{"--brand":publicProfile.theme_primary || "#d71920","--page-bg":publicProfile.theme_background || "#f7f7f8","--ink":publicProfile.theme_text || "#19191d"}}>
+      <header className="store-header">
+        <a className="store-logo" href="#top"><span className="store-logo-symbol"><Bike size={21}/></span><span><strong>{publicProfile.display_name}</strong><small>CONSULTOR HONDA</small></span></a>
+        <nav className="store-menu"><a href="#modelos">Modelos</a><a href="#consorcio">Consórcio</a><a href="#sobre">Meu atendimento</a></nav>
+        <a className="store-whatsapp" href={whatsappUrl} target="_blank" rel="noreferrer"><MessageCircle size={16}/> <span>Falar comigo</span></a>
+      </header>
+
+      <section className="store-hero" id="top" style={publicProfile.cover_url ? {backgroundImage:"linear-gradient(90deg,rgba(9,10,13,.94) 0%,rgba(9,10,13,.78) 48%,rgba(9,10,13,.25) 100%),url("+publicProfile.cover_url+")"} : {}}>
+        <div className="store-hero-content">
+          <span className="store-eyebrow"><i/> SUA CONQUISTA COMEÇA AQUI</span>
+          <h1>Sua próxima Honda<br/><em>começa com um plano.</em></h1>
+          <p>Escolha o modelo que combina com você e conte comigo para encontrar o caminho ideal para conquistar sua moto.</p>
+          <div className="store-hero-actions"><button onClick={()=>setShowWizard(true)}>{publicProfile.button_text || "Simular meu consórcio"} <ArrowRight size={18}/></button><a href="#modelos">Explorar modelos <ChevronRight size={17}/></a></div>
+          <div className="store-consultant-chip">{publicProfile.avatar_url ? <img src={publicProfile.avatar_url} alt=""/> : <span className="store-avatar-fallback"><CircleUserRound size={22}/></span>}<span><strong>{publicProfile.display_name}</strong><small>{publicProfile.city ? "Consultor Honda • "+publicProfile.city : "Seu consultor Honda"}</small></span><span className="store-online-dot"/></div>
         </div>
+        <div className="store-hero-product"><div className="store-product-orbit"/><img src="https://www.honda.com.br/motos/sites/hda/files/2026-04/HOME_Lateral_860x550_Pop%20azul.webp" alt="Honda Pop 110i ES"/><div className="store-product-tag"><small>DESTAQUE HONDA</small><strong>Pop 110i ES</strong><span>Conheça as opções de consórcio</span></div></div>
+        <div className="store-hero-watermark">HONDA</div>
       </section>
-      <section className="seller-benefits"><div><span><Bike size={19}/></span><strong>Escolha seu modelo</strong><small>Conheça as opções Honda</small></div><div><span><SlidersHorizontal size={19}/></span><strong>Monte sua proposta</strong><small>Plano e prazo desejados</small></div><div><span><Smartphone size={19}/></span><strong>Fale diretamente</strong><small>Continue pelo WhatsApp</small></div></section>
-      <section className="seller-next-step"><div><span className="seller-kicker">ATENDIMENTO PERSONALIZADO</span><h2>Vamos encontrar a Honda certa para você?</h2><p>Inicie sua proposta em poucos passos. Você informa o que procura e seu consultor continua o atendimento com você.</p></div><button onClick={() => setShowWizard(true)}>{publicProfile.button_text || "Montar minha proposta"} <ArrowRight size={17}/></button></section>
-      <footer className="seller-footer"><div><strong>{publicProfile.display_name}</strong><span>{publicProfile.city || "Consultor Honda"}</span></div><p>Consórcio é modalidade de autofinanciamento. A contemplação ocorre conforme as regras do grupo, por sorteio ou lance, e não possui garantia de data.</p><a href={"https://wa.me/"+normalizeBrazilWhatsapp(publicProfile.whatsapp)} target="_blank" rel="noreferrer">WhatsApp <ArrowUpRight size={14}/></a></footer>
+
+      <section className="store-proofbar"><div><ShieldCheck size={19}/><span><strong>Atendimento personalizado</strong><small>Do primeiro contato à sua conquista</small></span></div><div><SlidersHorizontal size={19}/><span><strong>Plano sob medida</strong><small>Escolha prazo e modalidade</small></span></div><div><MessageCircle size={19}/><span><strong>Contato direto</strong><small>Converse com seu consultor</small></span></div></section>
+
+      <section className="store-models" id="modelos">
+        <div className="store-section-head"><div><span className="store-eyebrow dark">ESCOLHA A SUA HONDA</span><h2>Qual delas combina<br/>com a sua próxima fase?</h2></div><button onClick={()=>setShowWizard(true)}>Ver opções de consórcio <ArrowUpRight size={16}/></button></div>
+        <div className="store-model-grid">{featuredModels.map((model,index)=><button className={"store-model-card model-tone-"+index} key={model} onClick={()=>setShowWizard(true)}><span className="model-card-top"><small>{index===0?"URBANA":index===4||index===5?"ADVENTURE":"STREET"}</small><ArrowUpRight size={17}/></span><span className="model-bike-art"><Bike size={index===5?64:58} strokeWidth={1.15}/></span><span className="model-card-bottom"><strong>{model}</strong><small>Conhecer planos e parcelas <ChevronRight size={14}/></small></span></button>)}</div>
+        <p className="store-model-note">Os modelos e as condições disponíveis são confirmados durante a simulação com seu consultor.</p>
+      </section>
+
+      <section className="store-consortium" id="consorcio">
+        <div className="store-consortium-art"><div className="consortium-ring ring-one"/><div className="consortium-ring ring-two"/><Bike size={150} strokeWidth={.85}/><span>PLANEJE HOJE.<br/>CONQUISTE NO SEU TEMPO.</span></div>
+        <div className="store-consortium-copy"><span className="store-eyebrow">CONSÓRCIO NACIONAL HONDA</span><h2>Um caminho planejado para chegar à sua Honda.</h2><p>Com o consórcio, você participa de um grupo e pode ser contemplado por sorteio ou lance, conforme as regras. Eu te ajudo a entender os planos e escolher uma opção alinhada ao que você procura.</p><ul><li><CheckCircle2 size={17}/> Sem juros, com taxa de administração</li><li><CheckCircle2 size={17}/> Possibilidade de contemplação por sorteio ou lance</li><li><CheckCircle2 size={17}/> Acompanhamento próximo do seu consultor</li></ul><button onClick={()=>setShowWizard(true)}>Quero conhecer os planos <ArrowRight size={17}/></button></div>
+      </section>
+
+      <section className="store-steps"><div className="store-section-head centered"><div><span className="store-eyebrow dark">É MAIS SIMPLES DO QUE PARECE</span><h2>Da escolha ao atendimento,<br/>um passo de cada vez.</h2></div></div><div className="store-step-grid"><article><b>01</b><span className="step-icon"><Bike size={23}/></span><h3>Escolha sua moto</h3><p>Encontre o modelo que faz sentido para sua rotina e seus planos.</p></article><article><b>02</b><span className="step-icon"><SlidersHorizontal size={23}/></span><h3>Monte sua simulação</h3><p>Informe o plano, o prazo e os detalhes que deseja avaliar.</p></article><article><b>03</b><span className="step-icon"><MessageCircle size={23}/></span><h3>Converse comigo</h3><p>Recebo sua solicitação e continuo o atendimento pelo WhatsApp.</p></article></div></section>
+
+      <section className="store-about" id="sobre"><div className="store-about-photo">{publicProfile.avatar_url ? <img src={publicProfile.avatar_url} alt={"Foto de "+publicProfile.display_name}/> : <CircleUserRound size={72}/>}<span>SEU CONSULTOR HONDA</span></div><div className="store-about-copy"><span className="store-eyebrow dark">ATENDIMENTO DE PESSOA PARA PESSOA</span><h2>Conte comigo para sua próxima conquista.</h2><p>{publicProfile.bio || "Estou aqui para ajudar você a conhecer as opções de consórcio Honda, esclarecer dúvidas e acompanhar sua jornada até a conquista da sua moto."}</p><strong>{publicProfile.display_name}</strong><small>{publicProfile.city || "Consultor Honda"}</small><a href={whatsappUrl} target="_blank" rel="noreferrer"><MessageCircle size={17}/> Chamar no WhatsApp</a></div></section>
+
+      <section className="store-final-cta"><span className="store-eyebrow">VAMOS COMEÇAR?</span><h2>A Honda que você quer<br/>pode estar mais perto.</h2><p>Faça sua simulação e receba atendimento personalizado.</p><button onClick={()=>setShowWizard(true)}>{publicProfile.button_text || "Começar minha simulação"} <ArrowRight size={18}/></button></section>
+      <footer className="store-footer"><div className="store-footer-brand"><Bike size={20}/><span><strong>{publicProfile.display_name}</strong><small>CONSULTOR HONDA</small></span></div><p>Consórcio é uma modalidade de autofinanciamento. A contemplação ocorre por sorteio ou lance, conforme as regras do grupo, sem garantia de data.</p><a href={whatsappUrl} target="_blank" rel="noreferrer">WhatsApp <ArrowUpRight size={14}/></a></footer>
     </main>;
   }
 
