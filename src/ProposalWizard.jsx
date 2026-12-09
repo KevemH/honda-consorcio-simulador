@@ -1,18 +1,23 @@
 import React, { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Bike, Check, CheckCircle2, CircleHelp, ShieldCheck, Sparkles, Wallet } from "lucide-react";
 import { models, availableTerms } from "./catalog";
+import { officialPrices, officialCatalogUpdatedAt, officialCatalogSource } from "./officialCatalog";
 
 export default function ProposalWizard({ seller, onBack }) {
   const steps = ["Sua Honda", "Seu plano", "Seus dados", "Revisão"];
   const [step, setStep] = useState(0);
   const [form, setForm] = useState({
-    model: "", term: "", bidType: "Sem lance", bidValue: "",
+    model: "", plan: "vouDeHonda", term: "80", bidType: "Sem lance", bidValue: "",
     name: "", phone: "", email: "", city: "", state: "AL",
     notes: "", consent: false, conditions: false
   });
   const [errors, setErrors] = useState({});
   const update = (key, value) => setForm(old => ({ ...old, [key]: value }));
   const terms = availableTerms[form.model] || [];
+  const modelPrices = officialPrices[form.model];
+  const selectedPlanPrices = modelPrices?.[form.plan];
+  const showOfficialPrice = Boolean(modelPrices && selectedPlanPrices && Number(form.term) === modelPrices.term);
+  const planLabel = form.plan === "vouDeHondaPlus" ? "#VoudeHonda+" : "#VoudeHonda";
   const money = value => value ? Number(value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "Não informado";
   const sellerDigits = (seller?.whatsapp || "").replace(/\D/g, "");
   const whatsapp = sellerDigits.startsWith("55") || (sellerDigits.length !== 10 && sellerDigits.length !== 11) ? sellerDigits : "55" + sellerDigits;
@@ -22,7 +27,10 @@ export default function ProposalWizard({ seller, onBack }) {
     "",
     "*Consultor:* " + (seller?.display_name || "Consultor Honda"),
     "*Moto:* " + form.model,
+    "*Plano:* " + planLabel,
     "*Prazo desejado:* " + (form.term ? form.term + " meses" : "A confirmar"),
+    "*Parcela com seguro:* " + (showOfficialPrice ? money(selectedPlanPrices.withInsurance) : "A confirmar na tabela oficial"),
+    "*Parcela sem seguro:* " + (showOfficialPrice ? money(selectedPlanPrices.withoutInsurance) : "A confirmar na tabela oficial"),
     "*Lance:* " + form.bidType + (form.bidType !== "Sem lance" ? " | " + money(form.bidValue) : ""),
     "",
     "*DADOS DO INTERESSADO*",
@@ -88,10 +96,24 @@ export default function ProposalWizard({ seller, onBack }) {
         <label className="field-label">Como você quer organizar seu plano?</label>
         <div className="summary-strip"><Bike size={22}/><div><small>MODELO ESCOLHIDO</small><strong>{form.model}</strong></div><button onClick={() => setStep(0)} type="button">Alterar</button></div>
         <div className="form-grid">
-          <label className="field full">Prazo desejado (em meses)
-            {terms.length ? <select value={form.term} onChange={e => update("term", e.target.value)}><option value="">Selecione o prazo</option>{terms.map(t => <option key={t} value={t}>{t} meses</option>)}</select> : <input type="number" min="1" max="120" placeholder="Ex.: 60" value={form.term} onChange={e => update("term", e.target.value)}/>}
-            <small className="hint">{terms.length ? "Prazos cadastrados para este modelo." : "Prazo desejado sujeito à disponibilidade e confirmação na tabela vigente."}</small>{errors.term && <small className="error">{errors.term}</small>}
+          <label className="field full">Escolha o plano
+            <div className="choice-row">
+              <button type="button" onClick={() => update("plan", "vouDeHonda")} className={form.plan === "vouDeHonda" ? "choice selected" : "choice"}>#VoudeHonda</button>
+              <button type="button" onClick={() => update("plan", "vouDeHondaPlus")} className={form.plan === "vouDeHondaPlus" ? "choice selected" : "choice"}>#VoudeHonda+</button>
+            </div>
+            <small className="hint">O #VoudeHonda+ inclui percentual adicional no crédito destinado a despesas de documentação.</small>
           </label>
+          <label className="field full">Prazo desejado (em meses)
+            {terms.length ? <select value={form.term} onChange={e => update("term", e.target.value)}><option value="">Selecione o prazo</option>{terms.map(t => <option key={t} value={t}>{t} meses</option>)}</select> : <input type="number" min="1" max="120" placeholder="Ex.: 80" value={form.term} onChange={e => update("term", e.target.value)}/>}
+            <small className="hint">{terms.length ? "Prazos cadastrados para este modelo." : "A Honda divulga prazos de 12, 18, 24, 36, 48, 60 e 80 meses para estes planos, sujeitos à disponibilidade do modelo."}</small>{errors.term && <small className="error">{errors.term}</small>}
+          </label>
+          {showOfficialPrice ? <div className="notice full" style={{display:"block"}}>
+            <strong>Parcela oficial Honda | {planLabel} | {modelPrices.term}x</strong>
+            <div className="review-row"><span>Com seguro de vida em grupo</span><strong>{money(selectedPlanPrices.withInsurance)}</strong></div>
+            <div className="review-row"><span>Sem seguro</span><strong>{money(selectedPlanPrices.withoutInsurance)}</strong></div>
+            <small>Fonte: página oficial do modelo. Tabela consultada em {new Date(officialCatalogUpdatedAt + "T12:00:00").toLocaleDateString("pt-BR")}.</small>
+            <a href={officialCatalogSource + "/" + modelPrices.slug} target="_blank" rel="noreferrer">Conferir no site da Honda ↗</a>
+          </div> : <div className="notice full"><Wallet size={18}/><span><strong>Parcela ainda não sincronizada para esta combinação.</strong> Temos valores oficiais registrados somente para alguns modelos no prazo de 80 parcelas. Não calculamos nem estimamos valores de outros prazos. Consulte a tabela atualizada no site da Honda.</span></div>}
           <label className="field full">Você pretende ofertar lance?
             <div className="choice-row">{["Sem lance", "Lance livre", "Lance embutido", "Lance próprio + embutido"].map(v => <button type="button" key={v} onClick={() => {update("bidType", v); if(v === "Sem lance") update("bidValue", "");}} className={form.bidType === v ? "choice selected" : "choice"}>{v}</button>)}</div>
           </label>
@@ -117,7 +139,10 @@ export default function ProposalWizard({ seller, onBack }) {
         <label className="field-label">Confira sua proposta antes de enviar.</label><p className="hint">O envio inicia o atendimento, não conclui a contratação.</p>
         <div className="review-card">
           <div className="review-title"><Bike size={22}/><div><small>SUA ESCOLHA</small><strong>{form.model}</strong></div></div>
+          <div className="review-row"><span>Plano</span><strong>{planLabel}</strong></div>
           <div className="review-row"><span>Prazo desejado</span><strong>{form.term} meses</strong></div>
+          <div className="review-row"><span>Parcela com seguro</span><strong>{showOfficialPrice ? money(selectedPlanPrices.withInsurance) : "A confirmar"}</strong></div>
+          <div className="review-row"><span>Parcela sem seguro</span><strong>{showOfficialPrice ? money(selectedPlanPrices.withoutInsurance) : "A confirmar"}</strong></div>
           <div className="review-row"><span>Modalidade de lance</span><strong>{form.bidType}</strong></div>
           {form.bidType !== "Sem lance" && <div className="review-row"><span>Valor pretendido</span><strong>{money(form.bidValue)}</strong></div>}
           <div className="review-divider"/><div className="review-row"><span>Nome</span><strong>{form.name}</strong></div>
@@ -127,7 +152,7 @@ export default function ProposalWizard({ seller, onBack }) {
         </div>
         <label className="checkline conditions"><input type="checkbox" checked={form.conditions} onChange={e => {update("conditions", e.target.checked); setErrors({});}}/><span>Declaro que entendi que esta é uma solicitação de atendimento, não uma contemplação ou contratação garantida. Valores, parcelas, taxas, prazos, regras de lance, análise cadastral e disponibilidade dependem de confirmação na proposta oficial.</span></label>
         {errors.conditions && <small className="error">{errors.conditions}</small>}
-        <div className="notice"><ShieldCheck size={18}/><span>O WhatsApp será aberto com o resumo da proposta para revisão e envio.</span></div>
+        <div className="notice"><ShieldCheck size={18}/><span>O WhatsApp será aberto com o resumo da proposta para revisão e envio. Valores apresentados são referências oficiais e dependem de confirmação na proposta da administradora.</span></div>
       </div>}
       <footer className="wizard-footer">{step > 0 ? <button className="back-btn" onClick={back}><ArrowLeft size={17}/> Voltar</button> : <button className="back-btn" onClick={onBack}><ArrowLeft size={17}/> Página do consultor</button>}{step < 3 ? <button className="primary-btn" onClick={next}>Continuar <ArrowRight size={17}/></button> : <button className="primary-btn send-btn" onClick={send}>Enviar proposta no WhatsApp <ArrowRight size={17}/></button>}</footer>
     </section>
