@@ -153,14 +153,21 @@ function App() {
     if (showWizard && publicProfile) return <ProposalWizard seller={publicProfile} onBack={() => setShowWizard(false)}/>;
     if (!publicProfile) return <main className="platform-shell"><section className="setup-card"><h1>Página não encontrada</h1><p>Este endereço não existe ou o vendedor ainda não foi aprovado.</p><button className="primary-btn" onClick={() => go("home")}>Voltar ao início</button></section></main>;
     return <main className="public-profile" style={{"--brand":publicProfile.theme_primary,"--page-bg":publicProfile.theme_background,"--ink":publicProfile.theme_text}}>
-      <header className="public-top"><strong>CONSÓRCIO HONDA</strong><a href="#/login">Área do vendedor</a></header>
-      <section className="public-hero" style={publicProfile.cover_url ? {backgroundImage:"linear-gradient(90deg,rgba(0,0,0,.78),rgba(0,0,0,.18)),url("+publicProfile.cover_url+")"} : {}}>
-        <div className="public-person">{publicProfile.avatar_url ? <img src={publicProfile.avatar_url} alt="Foto do consultor"/> : <div className="public-avatar-fallback"><CircleUserRound size={44}/></div>}
-          <span className="eyebrow">CONSULTOR(A) HONDA</span><h1>{publicProfile.display_name}</h1><p>{publicProfile.city}</p><p className="public-bio">{publicProfile.bio || "Atendimento personalizado para ajudar você a planejar sua próxima Honda."}</p>
-          <button className="primary-btn" onClick={() => setShowWizard(true)}>{publicProfile.button_text || "Montar minha proposta"} <ArrowRight size={18}/></button>
+      <header className="seller-nav"><div className="seller-brand"><span className="seller-brand-mark"><Bike size={19}/></span><div><strong>{publicProfile.display_name}</strong><small>CONSULTOR(A) HONDA</small></div></div><a href={"https://wa.me/"+normalizeBrazilWhatsapp(publicProfile.whatsapp)} target="_blank" rel="noreferrer"><span>Falar com consultor</span><ArrowUpRight size={16}/></a></header>
+      <section className="seller-hero" style={publicProfile.cover_url ? {backgroundImage:"linear-gradient(90deg,rgba(10,10,14,.86),rgba(10,10,14,.35)),url("+publicProfile.cover_url+")"} : {}}>
+        <div className="seller-hero-inner">
+          <div className="seller-profile-photo">{publicProfile.avatar_url ? <img src={publicProfile.avatar_url} alt={"Foto de "+publicProfile.display_name}/> : <CircleUserRound size={52}/>}</div>
+          <span className="seller-kicker">SEU PRÓXIMO PASSO COMEÇA AQUI</span>
+          <h1>Encontre sua próxima <em>Honda.</em></h1>
+          <p className="seller-name">{publicProfile.display_name} {publicProfile.city ? "• "+publicProfile.city : ""}</p>
+          <p className="seller-bio">{publicProfile.bio || "Atendimento personalizado para ajudar você a planejar sua próxima Honda."}</p>
+          <button className="seller-main-cta" onClick={() => setShowWizard(true)}>{publicProfile.button_text || "Montar minha proposta"} <ArrowRight size={18}/></button>
+          <span className="seller-secure"><ShieldCheck size={15}/> Atendimento direto com seu consultor</span>
         </div>
       </section>
-      <footer className="public-footer">Consórcio é modalidade de autofinanciamento. A contemplação segue as regras do grupo e não possui data garantida.</footer>
+      <section className="seller-benefits"><div><span><Bike size={19}/></span><strong>Escolha seu modelo</strong><small>Conheça as opções Honda</small></div><div><span><SlidersHorizontal size={19}/></span><strong>Monte sua proposta</strong><small>Plano e prazo desejados</small></div><div><span><Smartphone size={19}/></span><strong>Fale diretamente</strong><small>Continue pelo WhatsApp</small></div></section>
+      <section className="seller-next-step"><div><span className="seller-kicker">ATENDIMENTO PERSONALIZADO</span><h2>Vamos encontrar a Honda certa para você?</h2><p>Inicie sua proposta em poucos passos. Você informa o que procura e seu consultor continua o atendimento com você.</p></div><button onClick={() => setShowWizard(true)}>{publicProfile.button_text || "Montar minha proposta"} <ArrowRight size={17}/></button></section>
+      <footer className="seller-footer"><div><strong>{publicProfile.display_name}</strong><span>{publicProfile.city || "Consultor Honda"}</span></div><p>Consórcio é modalidade de autofinanciamento. A contemplação ocorre conforme as regras do grupo, por sorteio ou lance, e não possui garantia de data.</p><a href={"https://wa.me/"+normalizeBrazilWhatsapp(publicProfile.whatsapp)} target="_blank" rel="noreferrer">WhatsApp <ArrowUpRight size={14}/></a></footer>
     </main>;
   }
 
