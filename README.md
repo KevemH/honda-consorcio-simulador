@@ -1,29 +1,60 @@
-# Simulador de proposta | Consórcio Honda - Alagoas Motos
+# Plataforma de vendedores | Consórcio Honda
 
-Aplicação React + Vite para organizar a intenção de contratação e encaminhar o resumo ao WhatsApp comercial.
+Aplicação React + Vite com páginas individuais de consultores, cadastro sujeito à aprovação, personalização de identidade visual e simulador que encaminha o resumo ao WhatsApp do próprio vendedor.
+
+## Arquitetura
+- **Frontend:** React + Vite.
+- **Autenticação e banco:** Supabase Auth + Postgres.
+- **Multiusuário:** cada vendedor tem um perfil e um slug público exclusivo.
+- **Aprovação:** novos cadastros entram como `pending`; somente administradores aprovam.
+- **Páginas:** endereço no formato `/#/v/seu-nome`, adequado ao GitHub Pages.
+- **Segurança:** Row Level Security (RLS) no Supabase. Não colocar a chave `service_role` no frontend.
+
+## Configuração do Supabase
+1. Crie um projeto em https://supabase.com.
+2. Abra o SQL Editor e execute o conteúdo de `supabase/schema.sql`.
+3. Em Project Settings > API, copie a Project URL e a chave pública anon.
+4. Crie um arquivo `.env` local usando `.env.example` como modelo:
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_ANON_KEY`
+5. Em Authentication > URL Configuration, adicione o domínio publicado e o endereço local de desenvolvimento.
+6. Crie sua conta pelo formulário do site.
+7. No SQL Editor, promova sua conta a administradora, substituindo o e-mail:
+```sql
+update public.profiles
+set role = 'admin', status = 'approved'
+where id = (select id from auth.users where email = 'SEU-EMAIL-AQUI');
+```
+8. Entre novamente. A área administrativa ficará disponível no painel.
 
 ## Executar localmente
 ```bash
 npm install
+cp .env.example .env
+# Preencha as duas variáveis do Supabase
 npm run dev
-```
+``
 
-## Publicar no GitHub Pages / Vercel / Netlify
-```bash
-npm run build
-```
-A pasta de publicação é `dist`.
+## Fluxo do vendedor
+1. Cria conta com nome, slug, WhatsApp e cidade.
+2. O perfil é criado automaticamente com status pendente.
+3. O administrador aprova no painel.
+4. O vendedor personaliza nome, texto, foto, capa, cores e botão.
+5. Compartilha seu link exclusivo.
+6. O cliente monta a proposta e abre o WhatsApp do vendedor com o resumo.
 
-## Configurar catálogo e prazos
-Edite `src/catalog.js`. Cadastre apenas os modelos comercializados e os prazos confirmados na tabela vigente da administradora. Se os prazos de um modelo não estiverem cadastrados, o cliente informa o prazo que deseja e o consultor confirma disponibilidade. Não inserir parcelas ou créditos estimados sem fonte oficial atualizada.
+## Personalização
+O editor atual aceita URLs públicas para foto e imagem de capa e cores HEX. Upload de arquivos direto para Supabase Storage pode ser adicionado numa próxima etapa.
 
-## WhatsApp
-O destino está definido em `src/main.jsx`, constante `WHATSAPP`. Formato internacional, somente números.
+## Catálogo
+Edite `src/catalog.js`. Cadastre apenas modelos comercializados e prazos confirmados na tabela vigente da administradora. Não inserir parcelas, créditos ou condições estimadas sem fonte oficial atualizada.
 
-## Privacidade e limites desta versão
-- Esta versão é um front-end estático. Ela não possui banco de dados, autenticação, criptografia de armazenamento ou backend.
-- O formulário não solicita CPF, documentos, dados bancários ou senhas.
-- O resumo de contato e da proposta é preparado no navegador e aberto no WhatsApp para revisão e envio pelo próprio cliente.
-- Não inserir documentos nem dados financeiros sensíveis na mensagem. Se a operação exigir coleta documental, implemente backend seguro e fluxo de consentimento/privacidade antes de coletar.
-- O checkbox de consentimento e a ciência das condições são obrigatórios e não vêm pré-marcados.
-- O formulário não representa contratação, aprovação de crédito ou contemplação. Condições finais dependem da proposta oficial e da administradora.
+## Publicação
+A pasta de build é `dist`. GitHub Pages pode hospedar a interface estática, enquanto o Supabase fornece autenticação e dados. As rotas públicas usam hash routing para funcionar no Pages.
+
+## Limites e privacidade
+- O formulário de proposta não solicita CPF, documentos, dados bancários ou senhas.
+- O resumo é preparado no navegador e aberto no WhatsApp para o cliente revisar e enviar.
+- O checkbox de consentimento e a ciência das condições não vêm pré-marcados.
+- A página não representa contratação, aprovação de crédito ou contemplação.
+- Configure políticas de privacidade, termos e canais de atendimento antes de disponibilizar amplamente.
