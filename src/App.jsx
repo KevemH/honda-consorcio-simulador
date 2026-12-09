@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { createRoot } from "react-dom/client";
 import { ArrowRight, Bike, CheckCircle2, CircleUserRound, LayoutDashboard, LogOut, Palette, ShieldCheck, Store, UserCheck, XCircle } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 import ProposalWizard from "./ProposalWizard";
@@ -26,6 +25,7 @@ function App() {
   const [editing, setEditing] = useState(null);
   const [showWizard, setShowWizard] = useState(false);
   const [publicProfile, setPublicProfile] = useState(null);
+  const [publicLoading, setPublicLoading] = useState(false);
 
   useEffect(() => {
     const change = () => { setRoute(readRoute()); setShowWizard(false); };
@@ -54,9 +54,10 @@ function App() {
   useEffect(() => {
     let active = true;
     async function loadPublic() {
-      if (route[0] !== "v" || !route[1]) { setPublicProfile(null); return; }
+      if (route[0] !== "v" || !route[1]) { setPublicProfile(null); setPublicLoading(false); return; }
+      setPublicLoading(true);
       const { data } = await supabase.from("profiles").select("id,display_name,slug,whatsapp,city,bio,avatar_url,cover_url,theme_primary,theme_background,theme_text,button_text,status,role").eq("slug", route[1]).eq("status", "approved").maybeSingle();
-      if (active) setPublicProfile(data || null);
+      if (active) { setPublicProfile(data || null); setPublicLoading(false); }
     }
     if (supabase) loadPublic();
     return () => { active = false; };
@@ -76,12 +77,13 @@ function App() {
         const normalizedSlug = slugify(auth.slug || auth.display_name);
         if (!normalizedSlug) throw new Error("Escolha um endereço válido para sua página.");
         if (auth.password.length < 8) throw new Error("A senha precisa ter pelo menos 8 caracteres.");
-        const { error: err } = await supabase.auth.signUp({
+        const { data, error: err } = await supabase.auth.signUp({
           email: auth.email, password: auth.password,
           options: { data: { display_name: auth.display_name.trim(), slug: normalizedSlug, whatsapp: auth.whatsapp.replace(/\D/g,""), city: auth.city.trim() } }
         });
         if (err) throw err;
-        setNotice("Cadastro recebido! Sua conta ficará pendente até a aprovação do administrador. Se a confirmação por e-mail estiver ativada, confirme seu endereço antes de entrar.");
+        if (data.session) go("painel");
+        else setNotice("Cadastro recebido! Sua conta ficará pendente até a aprovação do administrador. Se a confirmação por e-mail estiver ativada, confirme seu endereço antes de entrar.");
       } else {
         const { error: err } = await supabase.auth.signInWithPassword({ email:auth.email, password:auth.password });
         if (err) throw err;
@@ -121,6 +123,7 @@ function App() {
   if (loading) return <div className="platform-loading">Carregando sua área...</div>;
 
   if (route[0] === "v") {
+    if (publicLoading) return <div className="platform-loading">Carregando página...</div>;
     if (showWizard && publicProfile) return <ProposalWizard seller={publicProfile} onBack={() => setShowWizard(false)}/>;
     if (!publicProfile) return <main className="platform-shell"><section className="setup-card"><h1>Página não encontrada</h1><p>Este endereço não existe ou o vendedor ainda não foi aprovado.</p><button className="primary-btn" onClick={() => go("home")}>Voltar ao início</button></section></main>;
     return <main className="public-profile" style={{"--brand":publicProfile.theme_primary,"--page-bg":publicProfile.theme_background,"--ink":publicProfile.theme_text}}>
