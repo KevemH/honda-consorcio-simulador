@@ -174,4 +174,4 @@ function App() {
     </div><div className="editor-preview" style={{"--brand":editing.theme_primary,"--page-bg":editing.theme_background,"--ink":editing.theme_text}}><div className="preview-dot" style={{background:editing.theme_primary}}/><strong>{editing.display_name}</strong><span>{editing.city}</span><p>{editing.bio||"Sua apresentação aparecerá aqui."}</p><button type="button" style={{background:editing.theme_primary}}>{editing.button_text}</button></div><button className="primary-btn full-btn" type="submit">Salvar personalização</button></form>}
     {profile.role==="admin"&&<button className="secondary-btn admin-link" onClick={()=>go("admin")}><LayoutDashboard size={17}/> Abrir administração</button>}</section></main>;
 }
-createRoot(document.getElementById("root")).render(<App/>);
+export default App;
