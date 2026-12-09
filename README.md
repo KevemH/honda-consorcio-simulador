@@ -18,14 +18,15 @@ Aplicação React + Vite com páginas individuais de consultores, cadastro sujei
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_ANON_KEY`
 5. Em Authentication > URL Configuration, adicione o domínio publicado e o endereço local de desenvolvimento.
-6. Crie sua conta pelo formulário do site.
-7. No SQL Editor, promova sua conta a administradora, substituindo o e-mail:
+6. No GitHub, abra Settings > Secrets and variables > Actions > Variables e crie as variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` com os valores do Supabase. O workflow usa essas variáveis durante o build do GitHub Pages.
+7. Crie sua conta pelo formulário do site.
+8. No SQL Editor, promova sua conta a administradora, substituindo o e-mail:
 ```sql
 update public.profiles
 set role = 'admin', status = 'approved'
 where id = (select id from auth.users where email = 'SEU-EMAIL-AQUI');
 ```
-8. Entre novamente. A área administrativa ficará disponível no painel.
+9. Entre novamente. A área administrativa ficará disponível no painel.
 
 ## Executar localmente
 ```bash
