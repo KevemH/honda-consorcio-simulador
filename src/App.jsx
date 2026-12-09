@@ -153,7 +153,7 @@ function App() {
     if (showWizard && publicProfile) return <ProposalWizard seller={publicProfile} onBack={() => setShowWizard(false)}/>;
     if (!publicProfile) return <main className="platform-shell"><section className="setup-card"><h1>Página não encontrada</h1><p>Este endereço não existe ou o vendedor ainda não foi aprovado.</p><button className="primary-btn" onClick={() => go("home")}>Voltar ao início</button></section></main>;
     const whatsappUrl = "https://wa.me/" + normalizeBrazilWhatsapp(publicProfile.whatsapp);
-    const featuredModels = ["Pop 110i ES","Biz 125","CG 160 Fan","CG 160 Titan","NXR 160 Bros","Sahara 300"];
+    const featuredModels = [{name:"Pop 110i ES",type:"URBANA",image:"https://www.honda.com.br/motos/sites/hda/files/2026-04/HOME_Lateral_860x550_Pop%20azul.webp"},{name:"Biz 125",type:"PRATICIDADE",image:"https://www.honda.com.br/motos/sites/hda/files/2026-05/Home%20-%20EX%20-%20Cinza%20Perolizado%20%28%20Pearl%20Stark%20Gray%20%29%20HERO.webp"},{name:"CG 160 Titan",type:"STREET",image:"https://www.honda.com.br/motos/sites/hda/files/2026-10/CG%20Titan%20Lateral%20Azul%20copy_1.webp"},{name:"NXR 160 Bros",type:"ADVENTURE",image:"https://www.honda.com.br/motos/sites/hda/files/2026-09/0260%20HONDA%20MOTOS%2031-08-26%20ok%20b.webp"}];
     return <main className="public-profile storefront" style={{"--brand":publicProfile.theme_primary || "#d71920","--page-bg":publicProfile.theme_background || "#f7f7f8","--ink":publicProfile.theme_text || "#19191d"}}>
       <header className="store-header">
         <a className="store-logo" href="#top"><span className="store-logo-symbol"><Bike size={21}/></span><span><strong>{publicProfile.display_name}</strong><small>CONSULTOR HONDA</small></span></a>
@@ -177,7 +177,7 @@ function App() {
 
       <section className="store-models" id="modelos">
         <div className="store-section-head"><div><span className="store-eyebrow dark">ESCOLHA A SUA HONDA</span><h2>Qual delas combina<br/>com a sua próxima fase?</h2></div><button onClick={()=>setShowWizard(true)}>Ver opções de consórcio <ArrowUpRight size={16}/></button></div>
-        <div className="store-model-grid">{featuredModels.map((model,index)=><button className={"store-model-card model-tone-"+index} key={model} onClick={()=>setShowWizard(true)}><span className="model-card-top"><small>{index===0?"URBANA":index===4||index===5?"ADVENTURE":"STREET"}</small><ArrowUpRight size={17}/></span><span className="model-bike-art"><Bike size={index===5?64:58} strokeWidth={1.15}/></span><span className="model-card-bottom"><strong>{model}</strong><small>Conhecer planos e parcelas <ChevronRight size={14}/></small></span></button>)}</div>
+        <div className="store-model-grid">{featuredModels.map((model,index)=><button className={"store-model-card model-tone-"+index} key={model.name} onClick={()=>setShowWizard(true)}><span className="model-card-top"><small>{model.type}</small><ArrowUpRight size={17}/></span><span className="model-bike-art"><img src={model.image} alt={"Honda "+model.name} loading="lazy"/></span><span className="model-card-bottom"><strong>{model.name}</strong><small>Conhecer planos e parcelas <ChevronRight size={14}/></small></span></button>)}</div>
         <p className="store-model-note">Os modelos e as condições disponíveis são confirmados durante a simulação com seu consultor.</p>
       </section>
 
