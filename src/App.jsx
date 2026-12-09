@@ -12,6 +12,7 @@ function readRoute() {
 function slugify(value) {
   return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
+function normalizeBrazilWhatsapp(value) { const digits = String(value || "").replace(/\D/g, ""); return digits.startsWith("55") || (digits.length !== 10 && digits.length !== 11) ? digits : "55" + digits; }
 function App() {
   const [route, setRoute] = useState(readRoute());
   const [session, setSession] = useState(null);
@@ -79,7 +80,7 @@ function App() {
         if (auth.password.length < 8) throw new Error("A senha precisa ter pelo menos 8 caracteres.");
         const { data, error: err } = await supabase.auth.signUp({
           email: auth.email, password: auth.password,
-          options: { data: { display_name: auth.display_name.trim(), slug: normalizedSlug, whatsapp: auth.whatsapp.replace(/\D/g,""), city: auth.city.trim() } }
+          options: { data: { display_name: auth.display_name.trim(), slug: normalizedSlug, whatsapp: normalizeBrazilWhatsapp(auth.whatsapp), city: auth.city.trim() } }
         });
         if (err) throw err;
         if (data.session) go("painel");
@@ -96,7 +97,7 @@ function App() {
     event.preventDefault(); setError(""); setNotice("");
     const payload = {
       display_name: editing.display_name.trim(), slug: slugify(editing.slug),
-      whatsapp: editing.whatsapp.replace(/\D/g,""), city: editing.city,
+      whatsapp: normalizeBrazilWhatsapp(editing.whatsapp), city: editing.city,
       bio: editing.bio || "", avatar_url: editing.avatar_url || "", cover_url: editing.cover_url || "",
       theme_primary: editing.theme_primary, theme_background: editing.theme_background,
       theme_text: editing.theme_text, button_text: editing.button_text || "Montar minha proposta"
