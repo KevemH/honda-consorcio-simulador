@@ -14,7 +14,8 @@ export default function ProposalWizard({ seller, onBack }) {
   const update = (key, value) => setForm(old => ({ ...old, [key]: value }));
   const terms = availableTerms[form.model] || [];
   const money = value => value ? Number(value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "Não informado";
-  const whatsapp = (seller?.whatsapp || "").replace(/\D/g, "");
+  const sellerDigits = (seller?.whatsapp || "").replace(/\D/g, "");
+  const whatsapp = sellerDigits.startsWith("55") || (sellerDigits.length !== 10 && sellerDigits.length !== 11) ? sellerDigits : "55" + sellerDigits;
 
   const message = useMemo(() => [
     "🏍️ *NOVA SOLICITAÇÃO DE ATENDIMENTO | CONSÓRCIO HONDA*",
