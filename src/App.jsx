@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ArrowRight, Bike, CheckCircle2, CircleUserRound, LayoutDashboard, LogOut, Palette, ShieldCheck, Store, UserCheck, XCircle } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Bike, CheckCircle2, CircleUserRound, LayoutDashboard, Link2, LogOut, Palette, ShieldCheck, Smartphone, SlidersHorizontal, Store, UserCheck, XCircle } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 import ProposalWizard from "./ProposalWizard";
 import "./styles.css";
@@ -180,7 +180,61 @@ function App() {
     return <main className="dashboard-shell"><header className="dashboard-top"><div className="platform-logo"><Bike/></div><div><strong>Administração</strong><small>Gestão de vendedores</small></div><button onClick={logout} className="logout-btn"><LogOut size={16}/> Sair</button></header><section className="dashboard-content"><div className="dashboard-heading"><span className="eyebrow">CONTROLE DA PLATAFORMA</span><h1>Vendedores cadastrados</h1><p>Aprove, rejeite ou suspenda os acessos à plataforma.</p></div><div className="stat-row"><div className="stat-card"><strong>{profiles.length}</strong><span>Total de perfis</span></div><div className="stat-card"><strong>{pending.length}</strong><span>Aguardando aprovação</span></div><div className="stat-card"><strong>{profiles.filter(p=>p.status==="approved"&&p.role==="vendor").length}</strong><span>Vendedores ativos</span></div></div>{error&&<p className="platform-error">{error}</p>}{notice&&<p className="platform-notice">{notice}</p>}<div className="vendor-list">{profiles.filter(p=>p.role!=="admin").map(p=><article className="vendor-row" key={p.id}><div className="vendor-avatar">{p.avatar_url?<img src={p.avatar_url} alt=""/>:<CircleUserRound/>}</div><div className="vendor-info"><strong>{p.display_name}</strong><span>{p.city} • /v/{p.slug}</span><small>{p.whatsapp}</small></div><span className={"status-pill "+p.status}>{p.status==="pending"?"Pendente":p.status==="approved"?"Aprovado":p.status==="rejected"?"Rejeitado":"Suspenso"}</span><div className="vendor-actions">{p.status!=="approved"&&<button className="approve-btn" onClick={()=>changeStatus(p.id,"approved")}><CheckCircle2 size={15}/> Aprovar</button>}{p.status!=="rejected"&&<button className="reject-btn" onClick={()=>changeStatus(p.id,"rejected")}><XCircle size={15}/> Rejeitar</button>}</div></article>)}</div></section></main>;
   }
 
-  if (!session) return <main className="platform-shell"><section className="setup-card home-card"><div className="platform-logo"><Bike/></div><span className="eyebrow">PLATAFORMA DE VENDEDORES HONDA</span><h1>Uma página de vendas com a sua identidade.</h1><p>Crie seu perfil, personalize sua página e compartilhe seu próprio link para receber propostas diretamente no seu WhatsApp.</p><div className="home-actions"><button className="primary-btn" onClick={()=>{setAuthMode("signup");go("cadastro");}}>Criar minha página <ArrowRight size={17}/></button><button className="secondary-btn" onClick={()=>{setAuthMode("login");go("login");}}>Já tenho cadastro</button></div><div className="home-features"><span><Palette/> Personalização livre</span><span><ShieldCheck/> Aprovação de cadastro</span><span><Store/> Link individual</span></div></section></main>;
+  if (!session) return <main className="marketing-shell">
+    <header className="marketing-nav">
+      <a className="marketing-brand" href="#/home"><span className="marketing-brand-mark"><Bike size={22}/></span><span>HONDA <small>CONSULTOR DIGITAL</small></span></a>
+      <nav><a href="#recursos">Recursos</a><a href="#como-funciona">Como funciona</a></nav>
+      <div className="marketing-nav-actions"><button className="nav-login" onClick={()=>{setAuthMode("login");go("login");}}>Entrar</button><button className="nav-cta" onClick={()=>{setAuthMode("signup");go("cadastro");}}>Criar minha página <ArrowRight size={15}/></button></div>
+    </header>
+
+    <section className="marketing-hero">
+      <div className="marketing-hero-copy">
+        <span className="marketing-kicker"><span/> PLATAFORMA PARA CONSULTORES HONDA</span>
+        <h1>Seu atendimento Honda merece uma <em>presença digital de verdade.</em></h1>
+        <p>Tenha sua própria página de vendas, simulador de consórcio e ferramentas para transformar interesse em conversa no WhatsApp.</p>
+        <div className="marketing-hero-actions">
+          <button className="marketing-primary" onClick={()=>{setAuthMode("signup");go("cadastro");}}>Criar minha página <ArrowRight size={17}/></button>
+          <button className="marketing-secondary" onClick={()=>{setAuthMode("login");go("login");}}>Já tenho cadastro</button>
+        </div>
+        <div className="marketing-proof"><span><CheckCircle2 size={16}/> Perfil individual</span><span><CheckCircle2 size={16}/> Personalização própria</span><span><CheckCircle2 size={16}/> Atendimento direto</span></div>
+      </div>
+      <div className="marketing-visual">
+        <div className="visual-glow"/>
+        <div className="visual-float visual-float-top"><span className="float-icon"><Link2 size={17}/></span><div><strong>Seu link exclusivo</strong><small>Pronto para compartilhar</small></div><CheckCircle2 size={17}/></div>
+        <div className="phone-mockup">
+          <div className="phone-speaker"/>
+          <div className="phone-screen">
+            <div className="phone-cover"><span>CONSULTOR HONDA</span><div className="phone-avatar">KH</div></div>
+            <div className="phone-profile"><strong>Seu nome aqui</strong><small>Consultor Honda • Sua cidade</small><p>Atendimento personalizado para ajudar você a conquistar sua próxima Honda.</p><div className="phone-action">Montar minha proposta <ArrowUpRight size={14}/></div></div>
+            <div className="phone-section-label">ESCOLHA SUA HONDA</div>
+            <div className="phone-bike-row"><span><Bike size={20}/></span><div><strong>Simulador Honda</strong><small>Modelos e opções de plano</small></div><ArrowRight size={15}/></div>
+            <div className="phone-bottom"><span/><span/><span/></div>
+          </div>
+        </div>
+        <div className="visual-float visual-float-bottom"><span className="float-whatsapp">↗</span><div><strong>Lead no seu WhatsApp</strong><small>Com os dados da proposta</small></div></div>
+      </div>
+    </section>
+
+    <section className="marketing-strip"><div><strong>Uma estrutura completa</strong><span>para você divulgar seu trabalho com sua própria identidade.</span></div><div className="strip-items"><span><Smartphone size={17}/> Mobile first</span><span><SlidersHorizontal size={17}/> Personalizável</span><span><ShieldCheck size={17}/> Acesso controlado</span></div></section>
+
+    <section className="marketing-section" id="recursos">
+      <div className="section-heading"><span className="marketing-kicker">FERRAMENTAS PARA O DIA A DIA</span><h2>Mais do que um link na bio.<br/><em>Uma estrutura para vender.</em></h2><p>Seu cliente encontra as informações, escolhe o modelo e chega até você com uma intenção de compra mais clara.</p></div>
+      <div className="marketing-feature-grid">
+        <article className="marketing-feature feature-large"><div className="feature-icon"><Store size={22}/></div><span className="feature-index">01 / VITRINE DIGITAL</span><h3>Sua página, sua identidade.</h3><p>Use sua foto, capa, apresentação, cores e link personalizado. Cada consultor tem seu próprio espaço para divulgar.</p><div className="feature-mini-profile"><div className="mini-cover"/><div className="mini-avatar">KH</div><strong>Seu nome profissional</strong><small>Consultor Honda • Sua cidade</small><span>Montar minha proposta <ArrowRight size={13}/></span></div></article>
+        <article className="marketing-feature"><div className="feature-icon"><Bike size={22}/></div><span className="feature-index">02 / SIMULADOR</span><h3>O cliente começa a proposta online.</h3><p>Uma jornada guiada para escolher a moto, o plano, o prazo e informar os dados de contato.</p><div className="feature-models"><span>POP</span><span>BIZ</span><span>CG</span><span>BROS</span><span>SAHARA</span></div></article>
+        <article className="marketing-feature"><div className="feature-icon"><Palette size={22}/></div><span className="feature-index">03 / PERSONALIZAÇÃO</span><h3>Sem cara de página genérica.</h3><p>O vendedor controla os elementos da própria vitrine, enquanto a plataforma mantém a estrutura e a experiência organizadas.</p><div className="color-swatches"><i/><i/><i/><span>IDENTIDADE DO CONSULTOR</span></div></article>
+        <article className="marketing-feature"><div className="feature-icon"><Smartphone size={22}/></div><span className="feature-index">04 / EXPERIÊNCIA MOBILE</span><h3>Feita para abrir no celular.</h3><p>Compartilhe o endereço no Instagram, WhatsApp ou onde seu cliente estiver. A navegação se adapta à tela.</p><div className="mobile-preview"><div/><div/><div/></div></article>
+      </div>
+    </section>
+
+    <section className="marketing-how" id="como-funciona">
+      <div className="how-copy"><span className="marketing-kicker">SIMPLES DE COMEÇAR</span><h2>Do cadastro ao seu link de vendas.</h2><p>Você cria sua conta, aguarda a aprovação e personaliza sua página. Depois, é só compartilhar seu endereço exclusivo.</p><button className="marketing-primary" onClick={()=>{setAuthMode("signup");go("cadastro");}}>Quero criar meu perfil <ArrowRight size={17}/></button></div>
+      <div className="how-steps"><div><b>01</b><span><strong>Faça seu cadastro</strong><small>Informe seus dados profissionais e crie seu acesso.</small></span><CheckCircle2 size={18}/></div><div><b>02</b><span><strong>Aguarde a aprovação</strong><small>O administrador libera o acesso à plataforma.</small></span><CheckCircle2 size={18}/></div><div><b>03</b><span><strong>Personalize sua página</strong><small>Adicione foto, capa, cores e informações de contato.</small></span><CheckCircle2 size={18}/></div><div><b>04</b><span><strong>Compartilhe e atenda</strong><small>Envie seu link e receba solicitações no WhatsApp.</small></span><CheckCircle2 size={18}/></div></div>
+    </section>
+
+    <section className="marketing-bottom-cta"><div><span className="marketing-kicker">SUA PRESENÇA DIGITAL COMEÇA AQUI</span><h2>Seu próximo cliente pode estar a um clique.</h2><p>Crie seu perfil e monte uma vitrine que tenha a sua cara.</p></div><button className="marketing-primary" onClick={()=>{setAuthMode("signup");go("cadastro");}}>Criar minha página <ArrowRight size={17}/></button></section>
+    <footer className="marketing-footer"><a className="marketing-brand" href="#/home"><span className="marketing-brand-mark"><Bike size={20}/></span><span>HONDA <small>CONSULTOR DIGITAL</small></span></a><span>Plataforma independente para organização do atendimento de consultores Honda.</span><button onClick={()=>{setAuthMode("login");go("login");}}>Área do vendedor <ArrowUpRight size={14}/></button></footer>
+  </main>;
 
   if (!profile) return <main className="platform-shell"><section className="setup-card"><h1>Perfil ainda não carregado</h1><p>Saia e entre novamente. Se o problema continuar, confira a configuração do banco.</p><button className="primary-btn" onClick={logout}>Sair</button></section></main>;
   if (profile.status !== "approved") return <main className="platform-shell"><section className="setup-card"><div className="pending-icon"><ShieldCheck/></div><span className="eyebrow">CADASTRO RECEBIDO</span><h1>{profile.status==="rejected"?"Cadastro não aprovado":"Estamos revisando seu cadastro"}</h1><p>{profile.status==="rejected"?"Entre em contato com o administrador para entender os próximos passos.":"Seu perfil está aguardando aprovação. Assim que o administrador liberar seu acesso, você poderá personalizar e divulgar sua página."}</p><button className="secondary-btn" onClick={logout}>Sair da conta</button></section></main>;
