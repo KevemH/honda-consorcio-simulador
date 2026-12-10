@@ -12,7 +12,8 @@ create table if not exists public.profiles (
   bio text not null default '',
   avatar_url text not null default '',
   cover_url text not null default '',
-  theme_primary text not null default '#c90020',
+  theme_primary text not null default '#ff2948',
+  profile_symbol text not null default 'bike',
   theme_background text not null default '#f5f5f6',
   theme_text text not null default '#191919',
   button_text text not null default 'Montar minha proposta',
@@ -22,6 +23,8 @@ create table if not exists public.profiles (
   updated_at timestamptz not null default now(),
   constraint profiles_slug_format check (slug ~ '^[a-z0-9]+(?:-[a-z0-9]+)*$')
 );
+
+alter table public.profiles add column if not exists profile_symbol text not null default 'bike';
 
 create or replace function public.is_platform_admin()
 returns boolean
