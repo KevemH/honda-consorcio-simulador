@@ -454,3 +454,39 @@ body{background:#08080b;color:var(--night-white)}
 .quote-footer{border-color:#ff294833!important}
 @media(max-width:700px){.marketing-nav{width:calc(100% - 30px)}.marketing-nav nav{display:none}.auth-card{margin:0 auto!important}.dashboard-top{height:70px}.store-menu{display:none}.store-header{padding:0 15px}.store-hero{background-position:center}.store-proofbar{padding:18px 15px;gap:14px}.store-about{padding:45px 20px}.store-final-cta{padding:55px 20px}}
 @media(prefers-reduced-motion:no-preference){.primary-btn,.marketing-primary,.store-model-card,.quote-send,.store-whatsapp{transition:transform .2s,box-shadow .2s,border-color .2s}.store-model-card:hover,.quote-send:hover{transform:translateY(-3px)}}
+
+
+/* Personalização controlada: paleta neon, avatar e emblema */
+.personalization-section{margin:24px 0;padding:20px;border:1px solid #ffffff18;border-radius:16px;background:#0c0c12}
+.personalization-label{display:block;color:#ff7184;font-size:11px;font-weight:900;letter-spacing:.13em}
+.personalization-section>p{margin:7px 0 16px;color:#a5a5b1;font-size:12px}
+.theme-palette-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.theme-swatch,.profile-symbol-option{display:flex;align-items:center;gap:10px;min-height:54px;padding:11px;border:1px solid #ffffff20;border-radius:12px;background:#17171e;color:#f7f7fa;text-align:left;cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .2s}
+.theme-swatch i{width:18px;height:18px;flex:0 0 18px;border-radius:50%;background:var(--swatch);box-shadow:0 0 14px var(--swatch)}
+.theme-swatch span,.profile-symbol-option span{font-size:12px;font-weight:750;flex:1}
+.theme-swatch>svg{color:var(--night-white)}
+.theme-swatch.selected,.profile-symbol-option.selected{border-color:var(--brand,#ff2948);box-shadow:0 0 0 1px var(--brand,#ff2948),0 0 20px color-mix(in srgb,var(--brand,#ff2948) 22%,transparent);background:#21151b}
+.profile-symbol-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.profile-symbol-option{flex-direction:column;justify-content:center;min-height:82px;text-align:center;color:#c9c9d1}
+.profile-symbol-option svg{color:var(--brand,#ff2948)}
+.profile-avatar-upload{display:block;margin-top:22px;padding:18px;border:1px dashed #ff536855;border-radius:14px;background:#0c0c12;color:#f7f7fa}
+.profile-avatar-upload input{display:block;margin-top:12px;max-width:100%}
+.profile-avatar-upload small{display:block;margin-top:8px;color:#a5a5b1}
+.personalization-preview{--brand:#ff2948;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 14px}
+.personalization-preview .preview-dot{grid-column:1/-1}
+.personalization-preview .avatar-upload-preview,.personalization-preview .preview-symbol{grid-row:2/5;width:58px;height:58px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#21151b;color:var(--brand);border:1px solid var(--brand)}
+.personalization-preview strong,.personalization-preview span,.personalization-preview p{grid-column:2}
+.personalization-preview button{display:none}
+.storefront .store-logo-symbol,.storefront .store-whatsapp,.storefront .store-hero-actions button,.storefront .store-section-head button,.storefront .store-model-card:hover,.storefront .store-consortium-art,.storefront .store-consortium-copy li svg,.storefront .store-about-copy>a,.storefront .store-footer-brand svg{color:var(--brand)!important}
+.storefront .store-logo-symbol{background:color-mix(in srgb,var(--brand) 18%,#111116)!important;border:1px solid color-mix(in srgb,var(--brand) 65%,transparent)!important;box-shadow:0 0 20px color-mix(in srgb,var(--brand) 30%,transparent)!important}
+.storefront .store-whatsapp,.storefront .store-hero-actions button,.storefront .store-about-copy>a{background:var(--brand)!important;color:#08080b!important;box-shadow:0 0 22px color-mix(in srgb,var(--brand) 35%,transparent)!important}
+.storefront .store-eyebrow,.storefront .store-eyebrow i,.storefront .model-card-top small,.storefront .model-card-bottom small,.storefront .store-footer a{color:var(--brand)!important}
+.storefront .store-eyebrow i{background:var(--brand)!important;box-shadow:0 0 12px var(--brand)!important}
+.storefront .store-model-card{border-color:color-mix(in srgb,var(--brand) 24%,transparent)!important}
+.storefront .store-model-card:hover{border-color:var(--brand)!important;box-shadow:0 0 24px color-mix(in srgb,var(--brand) 22%,transparent)!important}
+.storefront .store-product-orbit,.storefront .store-product-tag{border-color:color-mix(in srgb,var(--brand) 50%,transparent)!important}
+.storefront .store-product-tag small,.storefront .store-product-tag span{color:var(--brand)!important}
+.storefront .store-consortium-art{filter:drop-shadow(0 0 20px color-mix(in srgb,var(--brand) 28%,transparent))}
+.storefront .store-consortium-art .consortium-ring{border-color:color-mix(in srgb,var(--brand) 35%,transparent)!important}
+.storefront .store-hero h1 em{ text-shadow:0 0 26px color-mix(in srgb,var(--brand) 45%,transparent)!important}
+@media(max-width:640px){.theme-palette-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-symbol-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.personalization-section{padding:15px}}
