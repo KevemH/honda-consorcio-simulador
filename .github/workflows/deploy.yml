@@ -7,86 +7,53 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-  actions: write
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
+
       - name: Install dependencies
-        run: npm install
+        run: npm ci
+
       - name: Run automated tests
         run: npm test
+
       - name: Build
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
         run: npm run build
-      - name: Remove previous Pages artifacts from this run
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const artifacts = await github.paginate(
-              github.rest.actions.listWorkflowRunArtifacts,
-              {
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                run_id: context.runId
-              }
-            );
-            for (const artifact of artifacts.filter(item => item.name === "github-pages")) {
-              await github.rest.actions.deleteArtifact({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                artifact_id: artifact.id
-              });
-            }
-      - name: Upload artifact
+
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
-      - name: Verify Pages artifact is available
-        uses: actions/github-script@v7
-        with:
-          script: |
-            let found = false;
-            for (let attempt = 0; attempt < 10; attempt++) {
-              const artifacts = await github.paginate(
-                github.rest.actions.listWorkflowRunArtifacts,
-                {
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  run_id: context.runId
-                }
-              );
-              const pages = artifacts.filter(item => item.name === "github-pages");
-              if (pages.length === 1) {
-                core.info(`Found Pages artifact: ${pages[0].id}`);
-                found = true;
-                break;
-              }
-              core.info(`Waiting for Pages artifact visibility (attempt ${attempt + 1}/10, found ${pages.length})`);
-              await new Promise(resolve => setTimeout(resolve, 3000));
-            }
-            if (!found) {
-              core.setFailed("Expected exactly one github-pages artifact for this workflow run.");
-            }
-      - name: Deploy
+          name: github-pages
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
         with:
