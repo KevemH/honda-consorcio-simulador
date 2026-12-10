@@ -75,7 +75,7 @@ export default function ProposalWizard({ seller, onBack }) {
         {seller?.avatar_url ? <img className="brand-avatar" src={seller.avatar_url} alt="Foto do consultor"/> : <div className="brand-mark">H</div>}
         <div><strong>{seller?.display_name || "CONSULTOR HONDA"}</strong><span>{seller?.city || "CONSÓRCIO HONDA"}</span></div>
       </div>
-      <button className="help" onClick={() => window.open("https://wa.me/" + whatsapp, "_blank")}><CircleHelp size={16}/> Falar com o consultor</button>
+      <button className="help" disabled={!whatsapp} onClick={() => window.open("https://wa.me/" + whatsapp, "_blank", "noopener,noreferrer")}><CircleHelp size={16}/> Falar com o consultor</button>
     </header>
     <section className="hero">
       <div className="hero-copy"><span className="eyebrow"><Sparkles size={14}/> ATENDIMENTO PERSONALIZADO</span>
