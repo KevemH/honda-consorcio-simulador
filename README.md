@@ -3,7 +3,8 @@
 Aplicação React + Vite com páginas individuais de consultores, cadastro sujeito à aprovação, personalização de identidade visual e simulador que encaminha o resumo ao WhatsApp do próprio vendedor.
 
 ## Arquitetura
-- **Frontend:** React + Vite.
+- **Frontend:** React 18 + Vite 6.
+- **Testes automatizados:** Node.js Test Runner (`npm test`).
 - **Autenticação e banco:** Supabase Auth + Postgres.
 - **Multiusuário:** cada vendedor tem um perfil e um slug público exclusivo.
 - **Aprovação:** novos cadastros entram como `pending`; somente administradores aprovam.
@@ -28,6 +29,9 @@ where id = (select id from auth.users where email = 'SEU-EMAIL-AQUI');
 ```
 9. Entre novamente. A área administrativa ficará disponível no painel.
 
+## Testes
+Execute `npm test` para validar as funções utilitárias de slug, telefone, e-mail, prazo solicitado e valor de lance.
+
 ## Executar localmente
 ```bash
 npm install
@@ -45,7 +49,7 @@ npm run dev
 6. O cliente monta a proposta e abre o WhatsApp do vendedor com o resumo.
 
 ## Personalização
-O editor atual aceita URLs públicas para foto e imagem de capa e cores HEX. Upload de arquivos direto para Supabase Storage pode ser adicionado numa próxima etapa.
+O editor permite alterar nome, slug, WhatsApp, cidade, apresentação, cores, texto do botão e imagens de perfil/capa. Os uploads são enviados ao bucket público `vendor-assets`, com limite de 5 MB e formatos JPG, PNG, WEBP, GIF e AVIF. Execute `supabase/storage.sql` para criar o bucket e as políticas de acesso.
 
 ## Catálogo
 Edite `src/catalog.js`. Cadastre apenas modelos comercializados e prazos confirmados na tabela vigente da administradora. Não inserir parcelas, créditos ou condições estimadas sem fonte oficial atualizada.
