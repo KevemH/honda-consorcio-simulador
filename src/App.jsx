@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { ArrowRight, ArrowUpRight, Bike, CheckCircle2, ChevronRight, CircleUserRound, LayoutDashboard, Link2, LogOut, MessageCircle, Palette, ShieldCheck, Smartphone, SlidersHorizontal, Store, UserCheck, UsersRound, XCircle } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
+import { slugify, normalizeBrazilWhatsapp, isValidBrazilWhatsapp } from "./lib/validation";
 import ProposalWizard from "./ProposalWizard";
 import "./styles.css";
 import "./platform.css";
@@ -9,10 +10,6 @@ function readRoute() {
   const value = window.location.hash.replace(/^#\/?/, "");
   return value ? value.split("/") : ["home"];
 }
-function slugify(value) {
-  return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-}
-function normalizeBrazilWhatsapp(value) { const digits = String(value || "").replace(/\D/g, ""); return digits.startsWith("55") || (digits.length !== 10 && digits.length !== 11) ? digits : "55" + digits; }
 function App() {
   const [route, setRoute] = useState(readRoute());
   const [session, setSession] = useState(null);
@@ -28,6 +25,7 @@ function App() {
   const [publicProfile, setPublicProfile] = useState(null);
   const [publicLoading, setPublicLoading] = useState(false);
   const [uploading, setUploading] = useState({ avatar: false, cover: false });
+  const [savingProfile, setSavingProfile] = useState(false);
 
   useEffect(() => {
     const change = () => { setRoute(readRoute()); setShowWizard(false); };
@@ -37,17 +35,46 @@ function App() {
 
   useEffect(() => {
     if (!supabase) return;
-    supabase.auth.getSession().then(({data}) => setSession(data.session));
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => setSession(nextSession));
-    return () => listener.subscription.unsubscribe();
+    let active = true;
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      if (active) setSession(nextSession);
+    });
+    supabase.auth.getSession()
+      .then(({ data, error: authError }) => {
+        if (authError) throw authError;
+        if (active) setSession(data.session);
+      })
+      .catch(authError => {
+        if (active) {
+          setError(authError.message || "Não foi possível verificar sua sessão.");
+          setLoading(false);
+        }
+      });
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
   }, []);
 
   useEffect(() => {
     let active = true;
     async function loadProfile() {
-      if (!session?.user) { if(active){setProfile(null);setLoading(false);} return; }
-      const { data, error: err } = await supabase.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
-      if (active) { setProfile(data || null); if(err) setError(err.message); setLoading(false); }
+      if (!session?.user) {
+        if (active) { setProfile(null); setLoading(false); }
+        return;
+      }
+      try {
+        const { data, error: err } = await supabase.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
+        if (err) throw err;
+        if (active) setProfile(data || null);
+      } catch (err) {
+        if (active) {
+          setProfile(null);
+          setError(err.message || "Não foi possível carregar seu perfil.");
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
     }
     loadProfile();
     return () => { active = false; };
@@ -57,9 +84,20 @@ function App() {
     let active = true;
     async function loadPublic() {
       if (route[0] !== "v" || !route[1]) { setPublicProfile(null); setPublicLoading(false); return; }
+      if (!supabase) { setPublicProfile(null); setPublicLoading(false); return; }
       setPublicLoading(true);
-      const { data } = await supabase.from("profiles").select("id,display_name,slug,whatsapp,city,bio,avatar_url,cover_url,theme_primary,theme_background,theme_text,button_text,status,role").eq("slug", route[1]).eq("status", "approved").maybeSingle();
-      if (active) { setPublicProfile(data || null); setPublicLoading(false); }
+      try {
+        const { data, error: err } = await supabase.from("profiles").select("id,display_name,slug,whatsapp,city,bio,avatar_url,cover_url,theme_primary,theme_background,theme_text,button_text,status,role").eq("slug", route[1]).eq("status", "approved").maybeSingle();
+        if (err) throw err;
+        if (active) setPublicProfile(data || null);
+      } catch (err) {
+        if (active) {
+          setPublicProfile(null);
+          setError(err.message || "Não foi possível carregar esta página.");
+        }
+      } finally {
+        if (active) setPublicLoading(false);
+      }
     }
     if (supabase) loadPublic();
     return () => { active = false; };
@@ -75,12 +113,15 @@ function App() {
   async function submitAuth(event) {
     event.preventDefault(); setError(""); setNotice("");
     try {
+      if (!supabase) throw new Error("A autenticação ainda não está configurada.");
       if (authMode === "signup") {
         const normalizedSlug = slugify(auth.slug || auth.display_name);
+        if (!auth.display_name.trim()) throw new Error("Informe seu nome profissional.");
         if (!normalizedSlug) throw new Error("Escolha um endereço válido para sua página.");
+        if (!isValidBrazilWhatsapp(auth.whatsapp)) throw new Error("Informe um WhatsApp brasileiro válido com DDD.");
         if (auth.password.length < 8) throw new Error("A senha precisa ter pelo menos 8 caracteres.");
         const { data, error: err } = await supabase.auth.signUp({
-          email: auth.email, password: auth.password,
+          email: auth.email.trim().toLowerCase(), password: auth.password,
           options: { data: { display_name: auth.display_name.trim(), slug: normalizedSlug, whatsapp: normalizeBrazilWhatsapp(auth.whatsapp), city: auth.city.trim() } }
         });
         if (err) throw err;
@@ -97,9 +138,11 @@ function App() {
   async function uploadImage(kind, file) {
     if (!file) return;
     setError(""); setNotice("");
-    if (!file.type.startsWith("image/")) { setError("Escolha um arquivo de imagem."); return; }
+    const allowedTypes = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/avif": "avif" };
+    if (!profile?.id) { setError("Entre novamente para enviar imagens."); return; }
+    if (!allowedTypes[file.type]) { setError("Formato não permitido. Use JPG, PNG, WEBP, GIF ou AVIF."); return; }
     if (file.size > 5 * 1024 * 1024) { setError("A imagem deve ter no máximo 5 MB."); return; }
-    const extension = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    const extension = allowedTypes[file.type];
     const path = profile.id + "/" + kind + "-" + Date.now() + "." + extension;
     setUploading(old => ({ ...old, [kind]: true }));
     try {
@@ -119,30 +162,94 @@ function App() {
   }
 
   async function saveProfile(event) {
-    event.preventDefault(); setError(""); setNotice("");
-    const payload = {
-      display_name: editing.display_name.trim(), slug: slugify(editing.slug),
-      whatsapp: normalizeBrazilWhatsapp(editing.whatsapp), city: editing.city,
-      bio: editing.bio || "", avatar_url: editing.avatar_url || "", cover_url: editing.cover_url || "",
-      theme_primary: editing.theme_primary, theme_background: editing.theme_background,
-      theme_text: editing.theme_text, button_text: editing.button_text || "Montar minha proposta"
-    };
-    const { data, error: err } = await supabase.from("profiles").update(payload).eq("id", profile.id).select().single();
-    if (err) setError(err.message);
-    else { setProfile(data); setEditing(data); setNotice("Sua página foi atualizada!"); }
+    event.preventDefault();
+    setError("");
+    setNotice("");
+    if (!editing || !profile?.id) return;
+    const normalizedSlug = slugify(editing.slug);
+    if (!editing.display_name.trim()) { setError("Informe seu nome profissional."); return; }
+    if (!normalizedSlug) { setError("Informe um endereço válido para sua página."); return; }
+    if (!isValidBrazilWhatsapp(editing.whatsapp)) { setError("Informe um WhatsApp brasileiro válido com DDD."); return; }
+    setSavingProfile(true);
+    try {
+      const payload = {
+        display_name: editing.display_name.trim(), slug: normalizedSlug,
+        whatsapp: normalizeBrazilWhatsapp(editing.whatsapp), city: (editing.city || "").trim(),
+        bio: editing.bio || "", avatar_url: editing.avatar_url || "", cover_url: editing.cover_url || "",
+        theme_primary: editing.theme_primary, theme_background: editing.theme_background,
+        theme_text: editing.theme_text, button_text: (editing.button_text || "").trim() || "Montar minha proposta"
+      };
+      const { data, error: err } = await supabase.from("profiles").update(payload).eq("id", profile.id).select().single();
+      if (err) throw err;
+      setProfile(data);
+      setEditing(data);
+      setNotice("Sua página foi atualizada!");
+    } catch (err) {
+      setError(err.message || "Não foi possível salvar sua página.");
+    } finally {
+      setSavingProfile(false);
+    }
   }
 
   async function loadVendors() {
-    const { data, error: err } = await supabase.from("profiles").select("*").order("created_at", {ascending:false});
-    if (err) setError(err.message); else setProfiles(data || []);
+    try {
+      const { data, error: err } = await supabase.from("profiles").select("*").order("created_at", {ascending:false});
+      if (err) throw err;
+      setProfiles(data || []);
+    } catch (err) {
+      setError(err.message || "Não foi possível carregar os vendedores.");
+    }
   }
   useEffect(() => { if(profile?.role === "admin" && route[0] === "admin") loadVendors(); }, [profile, route]);
 
   async function changeStatus(id, status) {
-    const { error: err } = await supabase.from("profiles").update({status}).eq("id", id);
-    if (err) setError(err.message); else { setNotice("Situação do vendedor atualizada."); loadVendors(); }
+    if (!["pending", "approved", "rejected", "suspended"].includes(status)) {
+      setError("Situação solicitada inválida.");
+      return;
+    }
+    try {
+      const { error: err } = await supabase.from("profiles").update({status}).eq("id", id);
+      if (err) throw err;
+      setNotice("Situação do vendedor atualizada.");
+      await loadVendors();
+    } catch (err) {
+      setError(err.message || "Não foi possível atualizar o acesso.");
+    }
   }
-  async function logout() { await supabase.auth.signOut(); setProfile(null); go("home"); }
+  async function logout() {
+    try {
+      if (supabase) {
+        const { error: err } = await supabase.auth.signOut();
+        if (err) throw err;
+      }
+      setProfile(null);
+      go("home");
+    } catch (err) {
+      setError(err.message || "Não foi possível encerrar a sessão.");
+    }
+  }
+  async function copyProfileLink() {
+    const link = window.location.origin + window.location.pathname + "#/v/" + profile.slug;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(link);
+      } else {
+        const field = document.createElement("textarea");
+        field.value = link;
+        field.setAttribute("readonly", "");
+        field.style.position = "absolute";
+        field.style.left = "-9999px";
+        document.body.appendChild(field);
+        field.select();
+        const copied = document.execCommand("copy");
+        field.remove();
+        if (!copied) throw new Error("Seu navegador não permitiu copiar o link.");
+      }
+      setNotice("Link da sua vitrine copiado!");
+    } catch (err) {
+      setError(err.message || "Não foi possível copiar o link. Copie o endereço manualmente.");
+    }
+  }
 
   if (!isSupabaseConfigured) return <main className="platform-shell"><section className="setup-card"><div className="platform-logo"><Bike/></div><span className="eyebrow">PLATAFORMA DE CONSULTORES HONDA</span><h1>Seu espaço de vendas começa aqui.</h1><p>O sistema já está preparado para autenticação e perfis individuais. Falta conectar seu projeto Supabase para ativar os cadastros.</p><ol><li>Crie um projeto no Supabase.</li><li>Execute o arquivo <code>supabase/schema.sql</code> no SQL Editor.</li><li>Configure <code>VITE_SUPABASE_URL</code> e <code>VITE_SUPABASE_ANON_KEY</code> nas variáveis de ambiente.</li><li>Publique novamente a aplicação.</li></ol><p className="setup-note">Não coloque a chave <code>service_role</code> no frontend.</p><a className="primary-btn" href="https://supabase.com/dashboard" target="_blank" rel="noreferrer">Abrir Supabase <ArrowRight size={16}/></a></section></main>;
 
@@ -152,13 +259,15 @@ function App() {
     if (publicLoading) return <div className="platform-loading">Carregando página...</div>;
     if (showWizard && publicProfile) return <ProposalWizard seller={publicProfile} onBack={() => setShowWizard(false)}/>;
     if (!publicProfile) return <main className="platform-shell"><section className="setup-card"><h1>Página não encontrada</h1><p>Este endereço não existe ou o vendedor ainda não foi aprovado.</p><button className="primary-btn" onClick={() => go("home")}>Voltar ao início</button></section></main>;
-    const whatsappUrl = "https://wa.me/" + normalizeBrazilWhatsapp(publicProfile.whatsapp);
+    const normalizedSellerWhatsapp = normalizeBrazilWhatsapp(publicProfile.whatsapp);
+    const hasWhatsapp = Boolean(normalizedSellerWhatsapp);
+    const whatsappUrl = hasWhatsapp ? "https://wa.me/" + normalizedSellerWhatsapp : null;
     const featuredModels = [{name:"Pop 110i ES",type:"URBANA",image:"https://www.honda.com.br/motos/sites/hda/files/2026-04/HOME_Lateral_860x550_Pop%20azul.webp"},{name:"Biz 125",type:"PRATICIDADE",image:"https://www.honda.com.br/motos/sites/hda/files/2026-05/Home%20-%20EX%20-%20Cinza%20Perolizado%20%28%20Pearl%20Stark%20Gray%20%29%20HERO.webp"},{name:"CG 160 Titan",type:"STREET",image:"https://www.honda.com.br/motos/sites/hda/files/2026-10/CG%20Titan%20Lateral%20Azul%20copy_1.webp"},{name:"NXR 160 Bros",type:"ADVENTURE",image:"https://www.honda.com.br/motos/sites/hda/files/2026-09/0260%20HONDA%20MOTOS%2031-08-26%20ok%20b.webp"}];
     return <main className="public-profile storefront" style={{"--brand":publicProfile.theme_primary || "#d71920","--page-bg":publicProfile.theme_background || "#f7f7f8","--ink":publicProfile.theme_text || "#19191d"}}>
       <header className="store-header">
         <a className="store-logo" href="#top"><span className="store-logo-symbol"><Bike size={21}/></span><span><strong>{publicProfile.display_name}</strong><small>CONSULTOR HONDA</small></span></a>
         <nav className="store-menu"><a href="#modelos">Modelos</a><a href="#consorcio">Consórcio</a><a href="#sobre">Meu atendimento</a></nav>
-        <a className="store-whatsapp" href={whatsappUrl} target="_blank" rel="noreferrer"><MessageCircle size={16}/> <span>Falar comigo</span></a>
+        {hasWhatsapp ? <a className="store-whatsapp" href={whatsappUrl} target="_blank" rel="noreferrer"><MessageCircle size={16}/> <span>Falar comigo</span></a> : <span className="store-whatsapp" aria-disabled="true">WhatsApp não configurado</span>}
       </header>
 
       <section className="store-hero" id="top" style={publicProfile.cover_url ? {backgroundImage:"linear-gradient(90deg,rgba(9,10,13,.94) 0%,rgba(9,10,13,.78) 48%,rgba(9,10,13,.25) 100%),url("+publicProfile.cover_url+")"} : {}}>
@@ -188,10 +297,10 @@ function App() {
 
       <section className="store-steps"><div className="store-section-head centered"><div><span className="store-eyebrow dark">É MAIS SIMPLES DO QUE PARECE</span><h2>Da escolha ao atendimento,<br/>um passo de cada vez.</h2></div></div><div className="store-step-grid"><article><b>01</b><span className="step-icon"><Bike size={23}/></span><h3>Escolha sua moto</h3><p>Encontre o modelo que faz sentido para sua rotina e seus planos.</p></article><article><b>02</b><span className="step-icon"><SlidersHorizontal size={23}/></span><h3>Monte sua simulação</h3><p>Informe o plano, o prazo e os detalhes que deseja avaliar.</p></article><article><b>03</b><span className="step-icon"><MessageCircle size={23}/></span><h3>Converse comigo</h3><p>Recebo sua solicitação e continuo o atendimento pelo WhatsApp.</p></article></div></section>
 
-      <section className="store-about" id="sobre"><div className="store-about-photo">{publicProfile.avatar_url ? <img src={publicProfile.avatar_url} alt={"Foto de "+publicProfile.display_name}/> : <CircleUserRound size={72}/>}<span>SEU CONSULTOR HONDA</span></div><div className="store-about-copy"><span className="store-eyebrow dark">ATENDIMENTO DE PESSOA PARA PESSOA</span><h2>Conte comigo para sua próxima conquista.</h2><p>{publicProfile.bio || "Estou aqui para ajudar você a conhecer as opções de consórcio Honda, esclarecer dúvidas e acompanhar sua jornada até a conquista da sua moto."}</p><strong>{publicProfile.display_name}</strong><small>{publicProfile.city || "Consultor Honda"}</small><a href={whatsappUrl} target="_blank" rel="noreferrer"><MessageCircle size={17}/> Chamar no WhatsApp</a></div></section>
+      <section className="store-about" id="sobre"><div className="store-about-photo">{publicProfile.avatar_url ? <img src={publicProfile.avatar_url} alt={"Foto de "+publicProfile.display_name}/> : <CircleUserRound size={72}/>}<span>SEU CONSULTOR HONDA</span></div><div className="store-about-copy"><span className="store-eyebrow dark">ATENDIMENTO DE PESSOA PARA PESSOA</span><h2>Conte comigo para sua próxima conquista.</h2><p>{publicProfile.bio || "Estou aqui para ajudar você a conhecer as opções de consórcio Honda, esclarecer dúvidas e acompanhar sua jornada até a conquista da sua moto."}</p><strong>{publicProfile.display_name}</strong><small>{publicProfile.city || "Consultor Honda"}</small>{hasWhatsapp ? <a href={whatsappUrl} target="_blank" rel="noreferrer"><MessageCircle size={17}/> Chamar no WhatsApp</a> : <span className="store-contact-disabled">WhatsApp não configurado</span>}</div></section>
 
       <section className="store-final-cta"><span className="store-eyebrow">VAMOS COMEÇAR?</span><h2>A Honda que você quer<br/>pode estar mais perto.</h2><p>Faça sua simulação e receba atendimento personalizado.</p><button onClick={()=>setShowWizard(true)}>{publicProfile.button_text || "Começar minha simulação"} <ArrowRight size={18}/></button></section>
-      <footer className="store-footer"><div className="store-footer-brand"><Bike size={20}/><span><strong>{publicProfile.display_name}</strong><small>CONSULTOR HONDA</small></span></div><p>Consórcio é uma modalidade de autofinanciamento. A contemplação ocorre por sorteio ou lance, conforme as regras do grupo, sem garantia de data.</p><a href={whatsappUrl} target="_blank" rel="noreferrer">WhatsApp <ArrowUpRight size={14}/></a></footer>
+      <footer className="store-footer"><div className="store-footer-brand"><Bike size={20}/><span><strong>{publicProfile.display_name}</strong><small>CONSULTOR HONDA</small></span></div><p>Consórcio é uma modalidade de autofinanciamento. A contemplação ocorre por sorteio ou lance, conforme as regras do grupo, sem garantia de data.</p>{hasWhatsapp ? <a href={whatsappUrl} target="_blank" rel="noreferrer">WhatsApp <ArrowUpRight size={14}/></a> : <span>WhatsApp não configurado</span>}</footer>
     </main>;
   }
 
@@ -207,7 +316,7 @@ function App() {
   if (route[0] === "admin") {
     if (!profile || profile.role !== "admin") return <main className="platform-shell"><section className="setup-card"><h1>Acesso restrito</h1><p>Esta área é exclusiva do administrador da plataforma.</p><button className="primary-btn" onClick={()=>go("painel")}>Voltar ao painel</button></section></main>;
     const pending = profiles.filter(p=>p.status==="pending");
-    return <main className="dashboard-shell dashboard-admin"><header className="dashboard-top"><div className="platform-logo"><Bike/></div><div><strong>Administração</strong><small>Gestão de vendedores</small></div><button onClick={logout} className="logout-btn"><LogOut size={16}/> Sair</button></header><section className="dashboard-content"><div className="dashboard-heading"><span className="eyebrow">CONTROLE DA PLATAFORMA</span><h1>Vendedores cadastrados</h1><p>Aprove, rejeite ou suspenda os acessos à plataforma.</p></div><div className="stat-row"><div className="stat-card"><strong>{profiles.length}</strong><span>Total de perfis</span></div><div className="stat-card"><strong>{pending.length}</strong><span>Aguardando aprovação</span></div><div className="stat-card"><strong>{profiles.filter(p=>p.status==="approved"&&p.role==="vendor").length}</strong><span>Vendedores ativos</span></div></div>{error&&<p className="platform-error">{error}</p>}{notice&&<p className="platform-notice">{notice}</p>}<div className="vendor-list">{profiles.filter(p=>p.role!=="admin").map(p=><article className="vendor-row" key={p.id}><div className="vendor-avatar">{p.avatar_url?<img src={p.avatar_url} alt=""/>:<CircleUserRound/>}</div><div className="vendor-info"><strong>{p.display_name}</strong><span>{p.city} • /v/{p.slug}</span><small>{p.whatsapp}</small></div><span className={"status-pill "+p.status}>{p.status==="pending"?"Pendente":p.status==="approved"?"Aprovado":p.status==="rejected"?"Rejeitado":"Suspenso"}</span><div className="vendor-actions">{p.status!=="approved"&&<button className="approve-btn" onClick={()=>changeStatus(p.id,"approved")}><CheckCircle2 size={15}/> Aprovar</button>}{p.status!=="rejected"&&<button className="reject-btn" onClick={()=>changeStatus(p.id,"rejected")}><XCircle size={15}/> Rejeitar</button>}</div></article>)}</div></section></main>;
+    return <main className="dashboard-shell dashboard-admin"><header className="dashboard-top"><div className="platform-logo"><Bike/></div><div><strong>Administração</strong><small>Gestão de vendedores</small></div><button onClick={logout} className="logout-btn"><LogOut size={16}/> Sair</button></header><section className="dashboard-content"><div className="dashboard-heading"><span className="eyebrow">CONTROLE DA PLATAFORMA</span><h1>Vendedores cadastrados</h1><p>Aprove, rejeite ou suspenda os acessos à plataforma.</p></div><div className="stat-row"><div className="stat-card"><strong>{profiles.length}</strong><span>Total de perfis</span></div><div className="stat-card"><strong>{pending.length}</strong><span>Aguardando aprovação</span></div><div className="stat-card"><strong>{profiles.filter(p=>p.status==="approved"&&p.role==="vendor").length}</strong><span>Vendedores ativos</span></div></div>{error&&<p className="platform-error">{error}</p>}{notice&&<p className="platform-notice">{notice}</p>}<div className="vendor-list">{profiles.filter(p=>p.role!=="admin").map(p=><article className="vendor-row" key={p.id}><div className="vendor-avatar">{p.avatar_url?<img src={p.avatar_url} alt=""/>:<CircleUserRound/>}</div><div className="vendor-info"><strong>{p.display_name}</strong><span>{p.city} • /v/{p.slug}</span><small>{p.whatsapp}</small></div><span className={"status-pill "+p.status}>{p.status==="pending"?"Pendente":p.status==="approved"?"Aprovado":p.status==="rejected"?"Rejeitado":"Suspenso"}</span><div className="vendor-actions">{p.status!=="approved"&&<button className="approve-btn" onClick={()=>changeStatus(p.id,"approved")}><CheckCircle2 size={15}/> Aprovar</button>}{p.status==="pending"&&<button className="reject-btn" onClick={()=>changeStatus(p.id,"rejected")}><XCircle size={15}/> Rejeitar</button>}{p.status==="approved"&&<button className="reject-btn" onClick={()=>changeStatus(p.id,"suspended")}><XCircle size={15}/> Suspender</button>}{p.status==="suspended"&&<button className="approve-btn" onClick={()=>changeStatus(p.id,"approved")}><CheckCircle2 size={15}/> Reativar</button>}</div></article>)}</div></section></main>;
   }
 
   if (!session) return <main className="marketing-shell">
@@ -267,10 +376,10 @@ function App() {
   </main>;
 
   if (!profile) return <main className="platform-shell"><section className="setup-card"><h1>Perfil ainda não carregado</h1><p>Saia e entre novamente. Se o problema continuar, confira a configuração do banco.</p><button className="primary-btn" onClick={logout}>Sair</button></section></main>;
-  if (profile.status !== "approved") return <main className="platform-shell"><section className="setup-card"><div className="pending-icon"><ShieldCheck/></div><span className="eyebrow">CADASTRO RECEBIDO</span><h1>{profile.status==="rejected"?"Cadastro não aprovado":"Estamos revisando seu cadastro"}</h1><p>{profile.status==="rejected"?"Entre em contato com o administrador para entender os próximos passos.":"Seu perfil está aguardando aprovação. Assim que o administrador liberar seu acesso, você poderá personalizar e divulgar sua página."}</p><button className="secondary-btn" onClick={logout}>Sair da conta</button></section></main>;
+  if (profile.status !== "approved") return <main className="platform-shell"><section className="setup-card"><div className="pending-icon"><ShieldCheck/></div><span className="eyebrow">CADASTRO RECEBIDO</span><h1>{profile.status==="rejected"?"Cadastro não aprovado":profile.status==="suspended"?"Acesso suspenso":"Estamos revisando seu cadastro"}</h1><p>{profile.status==="rejected"?"Entre em contato com o administrador para entender os próximos passos.":profile.status==="suspended"?"Seu acesso foi suspenso. Entre em contato com o administrador para verificar a situação.":"Seu perfil está aguardando aprovação. Assim que o administrador liberar seu acesso, você poderá personalizar e divulgar sua página."}</p><button className="secondary-btn" onClick={logout}>Sair da conta</button></section></main>;
 
   return <main className="dashboard-shell dashboard-vendor"><header className="dashboard-top dashboard-topbar"><div className="platform-logo"><Bike/></div><div><strong>Meu painel</strong><small>Olá, {profile.display_name}</small></div><button onClick={logout} className="logout-btn"><LogOut size={16}/> Sair</button></header><section className="dashboard-content"><div className="dashboard-heading"><span className="eyebrow">SEU ESPAÇO DE VENDAS</span><h1>Vamos deixar sua vitrine pronta para vender.</h1><p>Cuide da sua identidade digital e compartilhe seu endereço com seus clientes.</p></div><div className="vendor-welcome-card"><div><span>SEU PERFIL PROFISSIONAL</span><h2>Uma presença digital com a sua identidade.</h2><p>Personalize sua página e tenha um endereço profissional para divulgar no Instagram e WhatsApp.</p><a href="#editor">Personalizar minha vitrine <ArrowRight size={16}/></a></div><div className="welcome-art"><div className="welcome-phone"><div/><div/><div/><span><Bike size={30}/></span><i/><i/><i/></div></div></div>
-    <div className="share-card"><div><small>SEU ENDEREÇO EXCLUSIVO</small><strong>{window.location.origin+window.location.pathname+"#/v/"+profile.slug}</strong></div><button onClick={()=>navigator.clipboard?.writeText(window.location.origin+window.location.pathname+"#/v/"+profile.slug)}>Copiar link</button><a href={"#/v/"+profile.slug} target="_blank">Visualizar ↗</a></div>
+    <div className="share-card"><div><small>SEU ENDEREÇO EXCLUSIVO</small><strong>{window.location.origin+window.location.pathname+"#/v/"+profile.slug}</strong></div><button onClick={copyProfileLink}>Copiar link</button><a href={"#/v/"+profile.slug} target="_blank">Visualizar ↗</a></div>
     {error&&<p className="platform-error">{error}</p>}{notice&&<p className="platform-notice">{notice}</p>}
     {editing&&<form id="editor" className="editor-card" onSubmit={saveProfile}><div className="editor-title"><span className="editor-title-icon"><Palette/></span><div><strong>Personalização da vitrine</strong><small>Defina como seus clientes vão conhecer seu trabalho.</small></div></div><div className="editor-grid">
       <label>Nome de exibição<input required value={editing.display_name} onChange={e=>setEditing({...editing,display_name:e.target.value})}/></label>
@@ -292,7 +401,7 @@ function App() {
       <label>Cor de fundo<input type="color" value={editing.theme_background} onChange={e=>setEditing({...editing,theme_background:e.target.value})}/></label>
       <label>Cor do texto<input type="color" value={editing.theme_text} onChange={e=>setEditing({...editing,theme_text:e.target.value})}/></label>
       <label>Texto do botão<input value={editing.button_text} onChange={e=>setEditing({...editing,button_text:e.target.value})}/></label>
-    </div><div className="editor-preview" style={{"--brand":editing.theme_primary,"--page-bg":editing.theme_background,"--ink":editing.theme_text}}><div className="preview-dot" style={{background:editing.theme_primary}}/>{editing.avatar_url&&<img className="upload-preview avatar-upload-preview" src={editing.avatar_url} alt="Prévia do perfil"/>}{editing.cover_url&&<img className="upload-preview cover-upload-preview" src={editing.cover_url} alt="Prévia da capa"/>}<strong>{editing.display_name}</strong><span>{editing.city}</span><p>{editing.bio||"Sua apresentação aparecerá aqui."}</p><button type="button" style={{background:editing.theme_primary}}>{editing.button_text}</button></div><button className="primary-btn full-btn" type="submit">Salvar personalização</button></form>}
+    </div><div className="editor-preview" style={{"--brand":editing.theme_primary,"--page-bg":editing.theme_background,"--ink":editing.theme_text}}><div className="preview-dot" style={{background:editing.theme_primary}}/>{editing.avatar_url&&<img className="upload-preview avatar-upload-preview" src={editing.avatar_url} alt="Prévia do perfil"/>}{editing.cover_url&&<img className="upload-preview cover-upload-preview" src={editing.cover_url} alt="Prévia da capa"/>}<strong>{editing.display_name}</strong><span>{editing.city}</span><p>{editing.bio||"Sua apresentação aparecerá aqui."}</p><button type="button" style={{background:editing.theme_primary}}>{editing.button_text}</button></div><button className="primary-btn full-btn" type="submit" disabled={savingProfile || uploading.avatar || uploading.cover}>{savingProfile ? "Salvando..." : "Salvar personalização"}</button></form>}
     {profile.role==="admin"&&<button className="secondary-btn admin-link" onClick={()=>go("admin")}><LayoutDashboard size={17}/> Abrir administração</button>}</section></main>;
 }
 export default App;
