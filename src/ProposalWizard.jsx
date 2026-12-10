@@ -1,28 +1,26 @@
 import React, { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Bike, Check, CheckCircle2, CircleHelp, ShieldCheck, Sparkles, Wallet } from "lucide-react";
 import { models, availableTerms } from "./catalog";
-
-const standardTerms = [12, 18, 24, 36, 48, 60, 80];
 import { officialPrices, officialCatalogUpdatedAt, officialCatalogSource } from "./officialCatalog";
+import { normalizeBrazilWhatsapp, isValidBrazilWhatsapp, isValidPositiveAmount, isValidEmail, isValidRequestedTerm } from "./lib/validation";
 
 export default function ProposalWizard({ seller, onBack }) {
   const steps = ["Sua Honda", "Seu plano", "Seus dados", "Revisão"];
   const [step, setStep] = useState(0);
   const [form, setForm] = useState({
-    model: "", plan: "vouDeHonda", term: "80", bidType: "Sem lance", bidValue: "",
+    model: "", plan: "vouDeHonda", term: "", bidType: "Sem lance", bidValue: "",
     name: "", phone: "", email: "", city: "", state: "AL",
     notes: "", consent: false, conditions: false
   });
   const [errors, setErrors] = useState({});
   const update = (key, value) => setForm(old => ({ ...old, [key]: value }));
-  const terms = availableTerms[form.model]?.length ? availableTerms[form.model] : standardTerms;
+  const terms = availableTerms[form.model] || [];
   const modelPrices = officialPrices[form.model];
   const selectedPlanPrices = modelPrices?.[form.plan];
   const showOfficialPrice = Boolean(modelPrices && selectedPlanPrices && Number(form.term) === modelPrices.term);
   const planLabel = form.plan === "vouDeHondaPlus" ? "#VoudeHonda+" : "#VoudeHonda";
-  const money = value => value ? Number(value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "Não informado";
-  const sellerDigits = (seller?.whatsapp || "").replace(/\D/g, "");
-  const whatsapp = sellerDigits.startsWith("55") || (sellerDigits.length !== 10 && sellerDigits.length !== 11) ? sellerDigits : "55" + sellerDigits;
+  const money = value => Number.isFinite(Number(value)) && Number(value) > 0 ? Number(value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "Não informado";
+  const whatsapp = normalizeBrazilWhatsapp(seller?.whatsapp);
 
   const message = useMemo(() => [
     "🏍️ *NOVA SOLICITAÇÃO DE ATENDIMENTO | CONSÓRCIO HONDA*",
@@ -49,13 +47,14 @@ export default function ProposalWizard({ seller, onBack }) {
     const e = {};
     if (step === 0 && !form.model) e.model = "Selecione o modelo da sua Honda.";
     if (step === 1) {
-      if (!form.term) e.term = "Informe o prazo desejado.";
-      if (form.bidType !== "Sem lance" && (!form.bidValue || Number(form.bidValue) <= 0)) e.bidValue = "Informe um valor válido para o lance.";
+      if (!form.term || (terms.length ? !terms.includes(Number(form.term)) : !isValidRequestedTerm(form.term))) e.term = terms.length ? "Selecione um prazo disponível." : "Informe um prazo inteiro entre 1 e 120 meses. A disponibilidade será confirmada pelo consultor.";
+      if (form.bidType !== "Sem lance" && !isValidPositiveAmount(form.bidValue)) e.bidValue = "Informe um valor válido e maior que zero para o lance.";
     }
     if (step === 2) {
       if (!form.name.trim()) e.name = "Informe seu nome.";
-      if (!form.phone.trim()) e.phone = "Informe seu WhatsApp.";
+      if (!isValidBrazilWhatsapp(form.phone)) e.phone = "Informe um WhatsApp brasileiro válido com DDD.";
       if (!form.city.trim()) e.city = "Informe sua cidade.";
+      if (!isValidEmail(form.email)) e.email = "Informe um e-mail válido ou deixe o campo vazio.";
       if (!form.consent) e.consent = "Precisamos do seu consentimento para enviar os dados.";
     }
     setErrors(e);
@@ -65,7 +64,8 @@ export default function ProposalWizard({ seller, onBack }) {
   const back = () => { setErrors({}); setStep(s => Math.max(s - 1, 0)); };
   const send = () => {
     if (!form.conditions) { setErrors({ conditions: "Confirme a ciência das condições antes de continuar." }); return; }
-    if (!whatsapp) { setErrors({ conditions: "Este consultor ainda não configurou o WhatsApp." }); return; }
+    if (!whatsapp) { setErrors({ conditions: "Este consultor ainda não configurou um WhatsApp válido." }); return; }
+    if (!form.model || !form.name.trim() || !isValidBrazilWhatsapp(form.phone) || !form.city.trim() || !isValidRequestedTerm(form.term)) { setErrors({ conditions: "Revise os dados obrigatórios da proposta antes de enviar." }); return; }
     window.open("https://wa.me/" + whatsapp + "?text=" + encodeURIComponent(message), "_blank", "noopener,noreferrer");
   };
 
@@ -106,8 +106,8 @@ export default function ProposalWizard({ seller, onBack }) {
             <small className="hint">O #VoudeHonda+ inclui percentual adicional no crédito destinado a despesas de documentação.</small>
           </label>
           <label className="field full">Prazo desejado (em meses)
-            {terms.length ? <select value={form.term} onChange={e => update("term", e.target.value)}><option value="">Selecione o prazo</option>{terms.map(t => <option key={t} value={t}>{t} meses</option>)}</select> : <input type="number" min="1" max="120" placeholder="Ex.: 80" value={form.term} onChange={e => update("term", e.target.value)}/>}
-            <small className="hint">"Selecione uma das opções de prazo. A disponibilidade será confirmada pelo consultor conforme o modelo e o plano."</small>{errors.term && <small className="error">{errors.term}</small>}
+            {terms.length ? <select value={form.term} onChange={e => update("term", e.target.value)}><option value="">Selecione o prazo</option>{terms.map(t => <option key={t} value={t}>{t} meses</option>)}</select> : <input type="number" min="1" max="120" step="1" placeholder="Ex.: 80" value={form.term} onChange={e => update("term", e.target.value)}/>}
+            <small className="hint">{terms.length ? "Prazos cadastrados para este modelo. Confirme a disponibilidade no atendimento." : "Informe o prazo que deseja consultar. Isso não significa que o prazo esteja disponível; o consultor confirmará as condições oficiais."}</small>{errors.term && <small className="error">{errors.term}</small>}
           </label>
           {showOfficialPrice ? <div className="notice full" style={{display:"block"}}>
             <strong>Parcela oficial Honda | {planLabel} | {modelPrices.term}x</strong>
@@ -127,8 +127,8 @@ export default function ProposalWizard({ seller, onBack }) {
         <label className="field-label">Vamos identificar sua proposta.</label><p className="hint">Informe seus dados para o consultor continuar o atendimento.</p>
         <div className="form-grid">
           <label className="field full">Nome completo<input value={form.name} onChange={e => update("name", e.target.value)} placeholder="Como podemos te chamar?"/>{errors.name && <small className="error">{errors.name}</small>}</label>
-          <label className="field">WhatsApp<input value={form.phone} onChange={e => update("phone", e.target.value)} placeholder="(82) 99999-9999" inputMode="tel"/>{errors.phone && <small className="error">{errors.phone}</small>}</label>
-          <label className="field">E-mail (opcional)<input type="email" value={form.email} onChange={e => update("email", e.target.value)} placeholder="voce@email.com"/></label>
+          <label className="field">WhatsApp<input type="tel" value={form.phone} onChange={e => update("phone", e.target.value)} placeholder="(82) 99999-9999" inputMode="tel"/>{errors.phone && <small className="error">{errors.phone}</small>}</label>
+          <label className="field">E-mail (opcional)<input type="email" value={form.email} onChange={e => update("email", e.target.value)} placeholder="voce@email.com"/>{errors.email && <small className="error">{errors.email}</small>}</label>
           <label className="field">Cidade<input value={form.city} onChange={e => update("city", e.target.value)} placeholder="Sua cidade"/>{errors.city && <small className="error">{errors.city}</small>}</label>
           <label className="field">Estado<select value={form.state} onChange={e => update("state", e.target.value)}>{["AL","PE","SE","BA","PB","RN","CE","PI","Outro"].map(s => <option key={s}>{s}</option>)}</select></label>
           <label className="field full">Observações (opcional)<textarea rows="3" value={form.notes} onChange={e => update("notes", e.target.value)} placeholder="Conte algo que ajude no seu atendimento..."/></label>
