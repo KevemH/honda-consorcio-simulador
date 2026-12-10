@@ -22,6 +22,10 @@ const PROFILE_SYMBOLS = [
   { id:"cog", name:"Engrenagem", Icon:Cog }, { id:"flame", name:"Potência", Icon:Flame },
   { id:"star", name:"Destaque", Icon:Star }, { id:"compass", name:"Direção", Icon:Compass }
 ];
+function SymbolMark({symbol="bike",size=24}) {
+  const Icon = PROFILE_SYMBOLS.find(item=>item.id===symbol)?.Icon || Bike;
+  return <Icon size={size}/>;
+}
 function readRoute() {
   const value = window.location.hash.replace(/^#\/?/, "");
   return value ? value.split("/") : ["home"];
@@ -274,7 +278,6 @@ function App() {
     const hasWhatsapp = Boolean(normalizedSellerWhatsapp);
     const whatsappUrl = hasWhatsapp ? "https://wa.me/" + normalizedSellerWhatsapp : null;
     const featuredModels = [{name:"Pop 110i ES",type:"URBANA",image:"https://www.honda.com.br/motos/sites/hda/files/2026-04/HOME_Lateral_860x550_Pop%20azul.webp"},{name:"Biz 125",type:"PRATICIDADE",image:"https://www.honda.com.br/motos/sites/hda/files/2026-05/Home%20-%20EX%20-%20Cinza%20Perolizado%20%28%20Pearl%20Stark%20Gray%20%29%20HERO.webp"},{name:"CG 160 Titan",type:"STREET",image:"https://www.honda.com.br/motos/sites/hda/files/2026-10/CG%20Titan%20Lateral%20Azul%20copy_1.webp"},{name:"NXR 160 Bros",type:"ADVENTURE",image:"https://www.honda.com.br/motos/sites/hda/files/2026-09/0260%20HONDA%20MOTOS%2031-08-26%20ok%20b.webp"}];
-    const activePalette = THEME_PALETTES.find(item=>item.color.toLowerCase()===(publicProfile.theme_primary||"#ff2948").toLowerCase()) || THEME_PALETTES[0];
     const ProfileSymbol = PROFILE_SYMBOLS.find(item=>item.id===publicProfile.profile_symbol)?.Icon || Bike;
     return <main className="public-profile storefront" style={{"--brand":publicProfile.theme_primary || "#ff2948","--page-bg":"#09090e","--ink":"#f7f7fa"}}>
       <header className="store-header">
@@ -394,7 +397,7 @@ function App() {
   return <main className="dashboard-shell dashboard-vendor"><header className="dashboard-top dashboard-topbar"><div className="platform-logo"><Bike/></div><div><strong>Meu painel</strong><small>Olá, {profile.display_name}</small></div><button onClick={logout} className="logout-btn"><LogOut size={16}/> Sair</button></header><section className="dashboard-content"><div className="dashboard-heading"><span className="eyebrow">SEU ESPAÇO DE VENDAS</span><h1>Vamos deixar sua vitrine pronta para vender.</h1><p>Cuide da sua identidade digital e compartilhe seu endereço com seus clientes.</p></div><div className="vendor-welcome-card"><div><span>SEU PERFIL PROFISSIONAL</span><h2>Uma presença digital com a sua identidade.</h2><p>Personalize sua página e tenha um endereço profissional para divulgar no Instagram e WhatsApp.</p><a href="#editor" onClick={e=>{e.preventDefault();document.getElementById("editor")?.scrollIntoView({behavior:"smooth"});}}>Personalizar minha vitrine <ArrowRight size={16}/></a></div><div className="welcome-art"><div className="welcome-phone"><div/><div/><div/><span><Bike size={30}/></span><i/><i/><i/></div></div></div>
     <div className="share-card"><div><small>SEU ENDEREÇO EXCLUSIVO</small><strong>{window.location.origin+window.location.pathname+"#/v/"+profile.slug}</strong></div><button onClick={copyProfileLink}>Copiar link</button><a href={"#/v/"+profile.slug} target="_blank">Visualizar ↗</a></div>
     {error&&<p className="platform-error">{error}</p>}{notice&&<p className="platform-notice">{notice}</p>}
-    {editing&&<form id="editor" className="editor-card" onSubmit={saveProfile}>
+    {editing&&<form id="editor" className="editor-card" onSubmit={saveProfile} style={{"--brand":editing.theme_primary||"#ff2948"}}>
       <div className="editor-title"><span className="editor-title-icon"><Palette/></span><div><strong>Personalização da vitrine</strong><small>Escolha uma identidade neon. O layout e as informações comerciais permanecem padronizados.</small></div></div>
       <div className="personalization-section"><span className="personalization-label">COR DA SUA VITRINE</span><p>Seis combinações neon, sempre com fundo escuro e texto claro.</p><div className="theme-palette-grid">{THEME_PALETTES.map(palette=><button type="button" key={palette.id} className={"theme-swatch "+(editing.theme_primary===palette.color?"selected":"")} onClick={()=>setEditing({...editing,theme_primary:palette.color})} aria-pressed={editing.theme_primary===palette.color}><i style={{"--swatch":palette.color}}/><span>{palette.name}</span>{editing.theme_primary===palette.color&&<CheckCircle2 size={16}/>}</button>)}</div></div>
       <div className="personalization-section"><span className="personalization-label">SÍMBOLO DO CONSULTOR</span><p>Escolha um emblema para identificar sua página.</p><div className="profile-symbol-grid">{PROFILE_SYMBOLS.map(({id,name,Icon})=><button type="button" key={id} className={"profile-symbol-option "+((editing.profile_symbol||"bike")===id?"selected":"")} onClick={()=>setEditing({...editing,profile_symbol:id})} aria-pressed={(editing.profile_symbol||"bike")===id}><Icon size={23}/><span>{name}</span></button>)}</div></div>
@@ -403,7 +406,7 @@ function App() {
         <small>{uploading.avatar ? "Enviando foto..." : "Envie uma foto sua. JPG, PNG, WEBP ou AVIF, até 5 MB."}</small>
         {editing.avatar_url&&<img className="upload-preview avatar-upload-preview" src={editing.avatar_url} alt="Prévia da foto de perfil"/>}
       </label>
-      <div className="editor-preview personalization-preview" style={{"--brand":editing.theme_primary||"#ff2948"}}><div className="preview-dot" style={{background:editing.theme_primary||"#ff2948"}}/>{editing.avatar_url?<img className="upload-preview avatar-upload-preview" src={editing.avatar_url} alt="Prévia do perfil"/>:<span className="preview-symbol"><>{(PROFILE_SYMBOLS.find(item=>item.id===(editing.profile_symbol||"bike"))||PROFILE_SYMBOLS[0]).Icon({size:25})}</></span>}<strong>{profile.display_name}</strong><span>CONSULTOR HONDA</span><p>Identidade visual aplicada à sua vitrine.</p></div>
+      <div className="editor-preview personalization-preview" style={{"--brand":editing.theme_primary||"#ff2948"}}><div className="preview-dot" style={{background:editing.theme_primary||"#ff2948"}}/>{editing.avatar_url?<img className="upload-preview avatar-upload-preview" src={editing.avatar_url} alt="Prévia do perfil"/>:<span className="preview-symbol"><SymbolMark symbol={editing.profile_symbol||"bike"} size={25}/></span>}<strong>{profile.display_name}</strong><span>CONSULTOR HONDA</span><p>Identidade visual aplicada à sua vitrine.</p></div>
       <button className="primary-btn full-btn" type="submit" disabled={savingProfile||uploading.avatar}>{savingProfile?"Salvando...":"Salvar personalização"}</button>
     </form>}
     {profile.role==="admin"&&<button className="secondary-btn admin-link" onClick={()=>go("admin")}><LayoutDashboard size={17}/> Abrir administração</button>}</section></main>;
