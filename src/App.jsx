@@ -1,11 +1,27 @@
 import React, { useEffect, useState } from "react";
-import { ArrowRight, ArrowUpRight, Bike, CheckCircle2, ChevronRight, CircleUserRound, LayoutDashboard, Link2, LogOut, MessageCircle, Palette, ShieldCheck, Smartphone, SlidersHorizontal, Store, XCircle } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Bike, CheckCircle2, ChevronRight, CircleUserRound, LayoutDashboard, Link2, LogOut, MessageCircle, Palette, ShieldCheck, Smartphone, SlidersHorizontal, Store, XCircle, Gauge, Zap, Trophy, Route, Flag, CircleDot, Cog, Flame, Star, Compass } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 import { slugify, normalizeBrazilWhatsapp, isValidBrazilWhatsapp } from "./lib/validation";
 import ProposalWizard from "./ProposalWizard";
 import "./styles.css";
 import "./platform.css";
 
+const THEME_PALETTES = [
+  { id:"red", name:"Honda Red", color:"#ff2948" },
+  { id:"cyan", name:"Neon Cyan", color:"#00d9ff" },
+  { id:"blue", name:"Electric Blue", color:"#477bff" },
+  { id:"violet", name:"Cyber Violet", color:"#a855f7" },
+  { id:"green", name:"Neon Green", color:"#39e58c" },
+  { id:"amber", name:"Turbo Amber", color:"#ffad33" }
+];
+const PROFILE_SYMBOLS = [
+  { id:"bike", name:"Moto", Icon:Bike }, { id:"shield", name:"Escudo", Icon:ShieldCheck },
+  { id:"gauge", name:"Velocímetro", Icon:Gauge }, { id:"zap", name:"Energia", Icon:Zap },
+  { id:"trophy", name:"Conquista", Icon:Trophy }, { id:"route", name:"Estrada", Icon:Route },
+  { id:"flag", name:"Bandeira", Icon:Flag }, { id:"wheel", name:"Roda", Icon:CircleDot },
+  { id:"cog", name:"Engrenagem", Icon:Cog }, { id:"flame", name:"Potência", Icon:Flame },
+  { id:"star", name:"Destaque", Icon:Star }, { id:"compass", name:"Direção", Icon:Compass }
+];
 function readRoute() {
   const value = window.location.hash.replace(/^#\/?/, "");
   return value ? value.split("/") : ["home"];
@@ -88,7 +104,7 @@ function App() {
       if (!supabase) { setPublicProfile(null); setPublicLoading(false); return; }
       setPublicLoading(true);
       try {
-        const { data, error: err } = await supabase.from("profiles").select("id,display_name,slug,whatsapp,city,bio,avatar_url,cover_url,theme_primary,theme_background,theme_text,button_text,status,role").eq("slug", route[1]).eq("status", "approved").maybeSingle();
+        const { data, error: err } = await supabase.from("profiles").select("id,display_name,slug,whatsapp,city,bio,avatar_url,cover_url,theme_primary,theme_background,theme_text,button_text,profile_symbol,status,role").eq("slug", route[1]).eq("status", "approved").maybeSingle();
         if (err) throw err;
         if (active) setPublicProfile(data || null);
       } catch (err) {
@@ -167,18 +183,12 @@ function App() {
     setError("");
     setNotice("");
     if (!editing || !profile?.id) return;
-    const normalizedSlug = slugify(editing.slug);
-    if (!editing.display_name.trim()) { setError("Informe seu nome profissional."); return; }
-    if (!normalizedSlug) { setError("Informe um endereço válido para sua página."); return; }
-    if (!isValidBrazilWhatsapp(editing.whatsapp)) { setError("Informe um WhatsApp brasileiro válido com DDD."); return; }
     setSavingProfile(true);
     try {
       const payload = {
-        display_name: editing.display_name.trim(), slug: normalizedSlug,
-        whatsapp: normalizeBrazilWhatsapp(editing.whatsapp), city: (editing.city || "").trim(),
-        bio: editing.bio || "", avatar_url: editing.avatar_url || "", cover_url: editing.cover_url || "",
-        theme_primary: editing.theme_primary, theme_background: editing.theme_background,
-        theme_text: editing.theme_text, button_text: (editing.button_text || "").trim() || "Montar minha proposta"
+        avatar_url: editing.avatar_url || "",
+        theme_primary: editing.theme_primary || "#ff2948",
+        profile_symbol: editing.profile_symbol || "bike"
       };
       const { data, error: err } = await supabase.from("profiles").update(payload).eq("id", profile.id).select().single();
       if (err) throw err;
@@ -264,9 +274,11 @@ function App() {
     const hasWhatsapp = Boolean(normalizedSellerWhatsapp);
     const whatsappUrl = hasWhatsapp ? "https://wa.me/" + normalizedSellerWhatsapp : null;
     const featuredModels = [{name:"Pop 110i ES",type:"URBANA",image:"https://www.honda.com.br/motos/sites/hda/files/2026-04/HOME_Lateral_860x550_Pop%20azul.webp"},{name:"Biz 125",type:"PRATICIDADE",image:"https://www.honda.com.br/motos/sites/hda/files/2026-05/Home%20-%20EX%20-%20Cinza%20Perolizado%20%28%20Pearl%20Stark%20Gray%20%29%20HERO.webp"},{name:"CG 160 Titan",type:"STREET",image:"https://www.honda.com.br/motos/sites/hda/files/2026-10/CG%20Titan%20Lateral%20Azul%20copy_1.webp"},{name:"NXR 160 Bros",type:"ADVENTURE",image:"https://www.honda.com.br/motos/sites/hda/files/2026-09/0260%20HONDA%20MOTOS%2031-08-26%20ok%20b.webp"}];
-    return <main className="public-profile storefront" style={{"--brand":publicProfile.theme_primary || "#d71920","--page-bg":publicProfile.theme_background || "#f7f7f8","--ink":publicProfile.theme_text || "#19191d"}}>
+    const activePalette = THEME_PALETTES.find(item=>item.color.toLowerCase()===(publicProfile.theme_primary||"#ff2948").toLowerCase()) || THEME_PALETTES[0];
+    const ProfileSymbol = PROFILE_SYMBOLS.find(item=>item.id===publicProfile.profile_symbol)?.Icon || Bike;
+    return <main className="public-profile storefront" style={{"--brand":publicProfile.theme_primary || "#ff2948","--page-bg":"#09090e","--ink":"#f7f7fa"}}>
       <header className="store-header">
-        <a className="store-logo" href={"#/v/"+publicProfile.slug} onClick={e=>{e.preventDefault();document.getElementById("top")?.scrollIntoView({behavior:"smooth"});}}><span className="store-logo-symbol"><Bike size={21}/></span><span><strong>{publicProfile.display_name}</strong><small>CONSULTOR HONDA</small></span></a>
+        <a className="store-logo" href={"#/v/"+publicProfile.slug} onClick={e=>{e.preventDefault();document.getElementById("top")?.scrollIntoView({behavior:"smooth"});}}><span className="store-logo-symbol"><ProfileSymbol size={21}/></span><span><strong>{publicProfile.display_name}</strong><small>CONSULTOR HONDA</small></span></a>
         <nav className="store-menu"><a href={"#/v/"+publicProfile.slug} onClick={e=>{e.preventDefault();document.getElementById("modelos")?.scrollIntoView({behavior:"smooth"});}}>Modelos</a><a href={"#/v/"+publicProfile.slug} onClick={e=>{e.preventDefault();document.getElementById("consorcio")?.scrollIntoView({behavior:"smooth"});}}>Consórcio</a><a href={"#/v/"+publicProfile.slug} onClick={e=>{e.preventDefault();document.getElementById("sobre")?.scrollIntoView({behavior:"smooth"});}}>Meu atendimento</a></nav>
         {hasWhatsapp ? <a className="store-whatsapp" href={whatsappUrl} target="_blank" rel="noreferrer"><MessageCircle size={16}/> <span>Falar comigo</span></a> : <span className="store-whatsapp" aria-disabled="true">WhatsApp não configurado</span>}
       </header>
@@ -292,7 +304,7 @@ function App() {
       </section>
 
       <section className="store-consortium" id="consorcio">
-        <div className="store-consortium-art"><div className="consortium-ring ring-one"/><div className="consortium-ring ring-two"/><Bike size={150} strokeWidth={.85}/><span>PLANEJE HOJE.<br/>CONQUISTE NO SEU TEMPO.</span></div>
+        <div className="store-consortium-art"><div className="consortium-ring ring-one"/><div className="consortium-ring ring-two"/><ProfileSymbol size={150} strokeWidth={.85}/><span>PLANEJE HOJE.<br/>CONQUISTE NO SEU TEMPO.</span></div>
         <div className="store-consortium-copy"><span className="store-eyebrow">CONSÓRCIO NACIONAL HONDA</span><h2>Um caminho planejado para chegar à sua Honda.</h2><p>Com o consórcio, você participa de um grupo e pode ser contemplado por sorteio ou lance, conforme as regras. Eu te ajudo a entender os planos e escolher uma opção alinhada ao que você procura.</p><ul><li><CheckCircle2 size={17}/> Sem juros, com taxa de administração</li><li><CheckCircle2 size={17}/> Possibilidade de contemplação por sorteio ou lance</li><li><CheckCircle2 size={17}/> Acompanhamento próximo do seu consultor</li></ul><button onClick={()=>document.getElementById("modelos")?.scrollIntoView({behavior:"smooth"})}>Escolher minha moto <ArrowRight size={17}/></button></div>
       </section>
 
@@ -382,27 +394,18 @@ function App() {
   return <main className="dashboard-shell dashboard-vendor"><header className="dashboard-top dashboard-topbar"><div className="platform-logo"><Bike/></div><div><strong>Meu painel</strong><small>Olá, {profile.display_name}</small></div><button onClick={logout} className="logout-btn"><LogOut size={16}/> Sair</button></header><section className="dashboard-content"><div className="dashboard-heading"><span className="eyebrow">SEU ESPAÇO DE VENDAS</span><h1>Vamos deixar sua vitrine pronta para vender.</h1><p>Cuide da sua identidade digital e compartilhe seu endereço com seus clientes.</p></div><div className="vendor-welcome-card"><div><span>SEU PERFIL PROFISSIONAL</span><h2>Uma presença digital com a sua identidade.</h2><p>Personalize sua página e tenha um endereço profissional para divulgar no Instagram e WhatsApp.</p><a href="#editor" onClick={e=>{e.preventDefault();document.getElementById("editor")?.scrollIntoView({behavior:"smooth"});}}>Personalizar minha vitrine <ArrowRight size={16}/></a></div><div className="welcome-art"><div className="welcome-phone"><div/><div/><div/><span><Bike size={30}/></span><i/><i/><i/></div></div></div>
     <div className="share-card"><div><small>SEU ENDEREÇO EXCLUSIVO</small><strong>{window.location.origin+window.location.pathname+"#/v/"+profile.slug}</strong></div><button onClick={copyProfileLink}>Copiar link</button><a href={"#/v/"+profile.slug} target="_blank">Visualizar ↗</a></div>
     {error&&<p className="platform-error">{error}</p>}{notice&&<p className="platform-notice">{notice}</p>}
-    {editing&&<form id="editor" className="editor-card" onSubmit={saveProfile}><div className="editor-title"><span className="editor-title-icon"><Palette/></span><div><strong>Personalização da vitrine</strong><small>Defina como seus clientes vão conhecer seu trabalho.</small></div></div><div className="editor-grid">
-      <label>Nome de exibição<input required value={editing.display_name} onChange={e=>setEditing({...editing,display_name:e.target.value})}/></label>
-      <label>Link personalizado<div className="slug-input"><span>/v/</span><input required value={editing.slug} onChange={e=>setEditing({...editing,slug:slugify(e.target.value)})}/></div></label>
-      <label>WhatsApp comercial<input required value={editing.whatsapp} onChange={e=>setEditing({...editing,whatsapp:e.target.value})}/></label>
-      <label>Cidade<input value={editing.city} onChange={e=>setEditing({...editing,city:e.target.value})}/></label>
-      <label className="wide">Apresentação<textarea rows="3" value={editing.bio} onChange={e=>setEditing({...editing,bio:e.target.value})} placeholder="Conte como você pode ajudar o cliente."/></label>
-      <label className="wide image-upload-field">Foto de perfil
-        <input type="file" accept="image/*" onChange={e=>uploadImage("avatar",e.target.files?.[0])} disabled={uploading.avatar}/>
-        <small>{uploading.avatar ? "Enviando foto..." : "Escolha uma imagem do celular ou computador (máx. 5 MB)."}</small>
-        {editing.avatar_url && <img className="upload-preview avatar-upload-preview" src={editing.avatar_url} alt="Prévia da foto de perfil"/>}
+    {editing&&<form id="editor" className="editor-card" onSubmit={saveProfile}>
+      <div className="editor-title"><span className="editor-title-icon"><Palette/></span><div><strong>Personalização da vitrine</strong><small>Escolha uma identidade neon. O layout e as informações comerciais permanecem padronizados.</small></div></div>
+      <div className="personalization-section"><span className="personalization-label">COR DA SUA VITRINE</span><p>Seis combinações neon, sempre com fundo escuro e texto claro.</p><div className="theme-palette-grid">{THEME_PALETTES.map(palette=><button type="button" key={palette.id} className={"theme-swatch "+(editing.theme_primary===palette.color?"selected":"")} onClick={()=>setEditing({...editing,theme_primary:palette.color})} aria-pressed={editing.theme_primary===palette.color}><i style={{"--swatch":palette.color}}/><span>{palette.name}</span>{editing.theme_primary===palette.color&&<CheckCircle2 size={16}/>}</button>)}</div></div>
+      <div className="personalization-section"><span className="personalization-label">SÍMBOLO DO CONSULTOR</span><p>Escolha um emblema para identificar sua página.</p><div className="profile-symbol-grid">{PROFILE_SYMBOLS.map(({id,name,Icon})=><button type="button" key={id} className={"profile-symbol-option "+((editing.profile_symbol||"bike")===id?"selected":"")} onClick={()=>setEditing({...editing,profile_symbol:id})} aria-pressed={(editing.profile_symbol||"bike")===id}><Icon size={23}/><span>{name}</span></button>)}</div></div>
+      <label className="wide image-upload-field profile-avatar-upload">FOTO DE PERFIL
+        <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={e=>uploadImage("avatar",e.target.files?.[0])} disabled={uploading.avatar}/>
+        <small>{uploading.avatar ? "Enviando foto..." : "Envie uma foto sua. JPG, PNG, WEBP ou AVIF, até 5 MB."}</small>
+        {editing.avatar_url&&<img className="upload-preview avatar-upload-preview" src={editing.avatar_url} alt="Prévia da foto de perfil"/>}
       </label>
-      <label className="wide image-upload-field">Imagem de capa
-        <input type="file" accept="image/*" onChange={e=>uploadImage("cover",e.target.files?.[0])} disabled={uploading.cover}/>
-        <small>{uploading.cover ? "Enviando capa..." : "Escolha uma imagem para o fundo da sua página (máx. 5 MB)."}</small>
-        {editing.cover_url && <img className="upload-preview cover-upload-preview" src={editing.cover_url} alt="Prévia da imagem de capa"/>}
-      </label>
-      <label>Cor principal<input type="color" value={editing.theme_primary} onChange={e=>setEditing({...editing,theme_primary:e.target.value})}/></label>
-      <label>Cor de fundo<input type="color" value={editing.theme_background} onChange={e=>setEditing({...editing,theme_background:e.target.value})}/></label>
-      <label>Cor do texto<input type="color" value={editing.theme_text} onChange={e=>setEditing({...editing,theme_text:e.target.value})}/></label>
-      <label>Texto do botão<input value={editing.button_text} onChange={e=>setEditing({...editing,button_text:e.target.value})}/></label>
-    </div><div className="editor-preview" style={{"--brand":editing.theme_primary,"--page-bg":editing.theme_background,"--ink":editing.theme_text}}><div className="preview-dot" style={{background:editing.theme_primary}}/>{editing.avatar_url&&<img className="upload-preview avatar-upload-preview" src={editing.avatar_url} alt="Prévia do perfil"/>}{editing.cover_url&&<img className="upload-preview cover-upload-preview" src={editing.cover_url} alt="Prévia da capa"/>}<strong>{editing.display_name}</strong><span>{editing.city}</span><p>{editing.bio||"Sua apresentação aparecerá aqui."}</p><button type="button" style={{background:editing.theme_primary}}>{editing.button_text}</button></div><button className="primary-btn full-btn" type="submit" disabled={savingProfile || uploading.avatar || uploading.cover}>{savingProfile ? "Salvando..." : "Salvar personalização"}</button></form>}
+      <div className="editor-preview personalization-preview" style={{"--brand":editing.theme_primary||"#ff2948"}}><div className="preview-dot" style={{background:editing.theme_primary||"#ff2948"}}/>{editing.avatar_url?<img className="upload-preview avatar-upload-preview" src={editing.avatar_url} alt="Prévia do perfil"/>:<span className="preview-symbol"><>{(PROFILE_SYMBOLS.find(item=>item.id===(editing.profile_symbol||"bike"))||PROFILE_SYMBOLS[0]).Icon({size:25})}</></span>}<strong>{profile.display_name}</strong><span>CONSULTOR HONDA</span><p>Identidade visual aplicada à sua vitrine.</p></div>
+      <button className="primary-btn full-btn" type="submit" disabled={savingProfile||uploading.avatar}>{savingProfile?"Salvando...":"Salvar personalização"}</button>
+    </form>}
     {profile.role==="admin"&&<button className="secondary-btn admin-link" onClick={()=>go("admin")}><LayoutDashboard size={17}/> Abrir administração</button>}</section></main>;
 }
 export default App;
