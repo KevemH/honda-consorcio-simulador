@@ -287,7 +287,7 @@ function App() {
 
       <section className="store-models" id="modelos">
         <div className="store-section-head"><div><span className="store-eyebrow dark">ESCOLHA A SUA HONDA</span><h2>Qual delas combina<br/>com a sua próxima fase?</h2></div><button onClick={()=>document.getElementById("modelos")?.scrollIntoView({behavior:"smooth"})}>Ver opções de consórcio <ArrowUpRight size={16}/></button></div>
-        <div className="store-model-grid">{featuredModels.map((model,index)=><button className={"store-model-card model-tone-"+index} key={model.name} onClick={()=>setShowWizard(true)}><span className="model-card-top"><small>{model.type}</small><ArrowUpRight size={17}/></span><span className="model-bike-art"><img src={model.image} alt={"Honda "+model.name} loading="lazy"/></span><span className="model-card-bottom"><strong>{model.name}</strong><small>Conhecer planos e parcelas <ChevronRight size={14}/></small></span></button>)}</div>
+        <div className="store-model-grid">{featuredModels.map((model,index)=><button className={"store-model-card model-tone-"+index} key={model.name} onClick={()=>{setSelectedModel(model.name);setShowWizard(true);}}><span className="model-card-top"><small>{model.type}</small><ArrowUpRight size={17}/></span><span className="model-bike-art"><img src={model.image} alt={"Honda "+model.name} loading="lazy"/></span><span className="model-card-bottom"><strong>{model.name}</strong><small>Conhecer planos e parcelas <ChevronRight size={14}/></small></span></button>)}</div>
         <p className="store-model-note">Os modelos e as condições disponíveis são confirmados durante a simulação com seu consultor.</p>
       </section>
 
