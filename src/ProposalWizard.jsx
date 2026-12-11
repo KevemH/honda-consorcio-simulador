@@ -52,7 +52,7 @@ export default function ProposalWizard({ seller, initialModel = "", onBack }) {
     if (!whatsapp) nextErrors.whatsapp = "O WhatsApp deste consultor ainda não está configurado.";
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
-    window.location.assign("https://wa.me/" + whatsapp + "?text=" + encodeURIComponent(message));
+    window.location.href = "https://wa.me/" + whatsapp + "?text=" + encodeURIComponent(message);
   };
 
   return <main className="quick-quote" style={{"--neon-red":seller?.theme_primary || "#ff3155","--neon-bg":seller?.theme_background || "#090b13"}}>
