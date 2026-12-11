@@ -4,21 +4,21 @@ import { models } from "./catalog";
 import { officialPrices, officialCatalogUpdatedAt, planLabels } from "./officialCatalog";
 import { normalizeBrazilWhatsapp } from "./lib/validation";
 
-const TERM_OPTIONS = [12, 18, 24, 36, 48, 60, 72, 80, 99];
+const TERM_OPTIONS = [12, 18, 24, 36, 48, 60, 80, 99];
 const money = value => Number(value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-const plansFor = model => Object.keys(officialPrices[model] || {}).filter(key => key !== "slug");
+const plansFor = model => ["standard", "documentation", "advance"].filter(key => Boolean(officialPrices[model]?.[key]));
 
 export default function ProposalWizard({ seller, initialModel = "", onBack }) {
   const [model, setModel] = useState(initialModel);
   const initialPlans = plansFor(initialModel);
-  const [planType, setPlanType] = useState(initialPlans[0] || "vouDeHonda");
+  const [planType, setPlanType] = useState(initialPlans[0] || "standard");
   const [term, setTerm] = useState(initialPlans[0] === "advance" ? "72" : "80");
   const [name, setName] = useState("");
   const [notes, setNotes] = useState("");
   const [errors, setErrors] = useState({});
   const whatsapp = normalizeBrazilWhatsapp(seller?.whatsapp);
   const planOptions = plansFor(model);
-  const activePlanType = planOptions.includes(planType) ? planType : (planOptions[0] || "vouDeHonda");
+  const activePlanType = planOptions.includes(planType) ? planType : (planOptions[0] || "standard");
   const activePlan = officialPrices[model]?.[activePlanType];
   const selectedPrice = activePlan?.[Number(term)] || null;
   const priceWithInsurance = selectedPrice?.[0];
@@ -39,7 +39,7 @@ export default function ProposalWizard({ seller, initialModel = "", onBack }) {
   const changeModel = value => {
     setModel(value);
     const nextPlans = plansFor(value);
-    const nextPlan = nextPlans[0] || "vouDeHonda";
+    const nextPlan = nextPlans[0] || "standard";
     setPlanType(nextPlan);
     setTerm(nextPlan === "advance" ? "72" : "80");
     setErrors({});
@@ -82,7 +82,7 @@ export default function ProposalWizard({ seller, initialModel = "", onBack }) {
         </>}
         <label className="quote-label" htmlFor="quote-term">Prazo do consórcio</label>
         <select id="quote-term" value={term} onChange={e=>setTerm(e.target.value)}>
-          {TERM_OPTIONS.filter(t=>activePlanType==="advance"?t===72:t!==72).map(t=><option key={t} value={String(t)}>{t} meses</option>)}
+          {(activePlanType==="advance" ? [72] : TERM_OPTIONS).map(t=><option key={t} value={String(t)}>{t} meses</option>)}
         </select>
         <div className="quote-price">
           <span>PARCELA {selectedPrice ? "DA TABELA OFICIAL" : "DO PLANO"}</span>
