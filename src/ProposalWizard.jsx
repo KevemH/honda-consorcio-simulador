@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Bike, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bike, MessageCircle, ShieldCheck, Sparkles, Gauge, Zap, Trophy, Route, Flag, CircleDot, Cog, Flame, Star, Compass } from "lucide-react";
 import { models, modelImages } from "./catalog";
 import { officialPrices, officialCatalogUpdatedAt, planLabels } from "./officialCatalog";
 import { normalizeBrazilWhatsapp } from "./lib/validation";
@@ -7,6 +7,7 @@ import { normalizeBrazilWhatsapp } from "./lib/validation";
 const TERM_OPTIONS = [12, 18, 24, 36, 48, 60, 80, 99];
 const money = value => Number(value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const plansFor = model => ["standard", "documentation", "advance"].filter(key => Boolean(officialPrices[model]?.[key]));
+const SELLER_SYMBOLS = { bike: Bike, shield: ShieldCheck, gauge: Gauge, zap: Zap, trophy: Trophy, route: Route, flag: Flag, wheel: CircleDot, cog: Cog, flame: Flame, star: Star, compass: Compass };
 
 export default function ProposalWizard({ seller, initialModel = "", onBack }) {
   const [model, setModel] = useState(initialModel);
@@ -17,6 +18,8 @@ export default function ProposalWizard({ seller, initialModel = "", onBack }) {
   const [notes, setNotes] = useState("");
   const [errors, setErrors] = useState({});
   const whatsapp = normalizeBrazilWhatsapp(seller?.whatsapp);
+  const SellerSymbol = SELLER_SYMBOLS[seller?.profile_symbol] || Bike;
+  const sellerAccent = seller?.theme_primary || "#ff2948";
   const planOptions = plansFor(model);
   const activePlanType = planOptions.includes(planType) ? planType : (planOptions[0] || "standard");
   const activePlan = officialPrices[model]?.[activePlanType];
@@ -55,10 +58,14 @@ export default function ProposalWizard({ seller, initialModel = "", onBack }) {
     window.location.href = "https://wa.me/" + whatsapp + "?text=" + encodeURIComponent(message);
   };
 
-  return <main className="quick-quote" style={{"--neon-red":seller?.theme_primary || "#ff3155","--neon-bg":seller?.theme_background || "#090b13"}}>
+  return <main className="quick-quote" style={{"--neon-red":sellerAccent,"--brand":sellerAccent,"--seller-accent":sellerAccent,"--neon-bg":seller?.theme_background || "#090b13","--seller-text":seller?.theme_text || "#f7f7fb"}}>
     <header className="quote-topbar">
       <button type="button" className="quote-back" onClick={onBack}><ArrowLeft size={17}/> Voltar à vitrine</button>
-      <div className="quote-brand"><span><Bike size={20}/></span><div><strong>{seller?.display_name || "CONSULTOR HONDA"}</strong><small>HONDA • SIMULAÇÃO RÁPIDA</small></div></div>
+      <div className="quote-brand">
+        <span className="quote-seller-symbol"><SellerSymbol size={20}/></span>
+        {seller?.avatar_url && <img className="quote-seller-avatar" src={seller.avatar_url} alt={"Foto de "+(seller?.display_name || "consultor")} />}
+        <div><strong>{seller?.display_name || "CONSULTOR HONDA"}</strong><small>HONDA • SIMULAÇÃO RÁPIDA</small></div>
+      </div>
       <span className="quote-live"><i/> ATENDIMENTO DIRETO</span>
     </header>
     <section className="quote-layout">
@@ -76,7 +83,7 @@ export default function ProposalWizard({ seller, initialModel = "", onBack }) {
           <div className="quote-bike-reflection"/>
           <img key={model} className="quote-bike-image" src={modelImages[model] || ""} alt={model ? "Honda "+model : "Escolha uma Honda"} onError={e=>{e.currentTarget.style.visibility="hidden";}}/>
           <span className="quote-bike-caption"><small>MODELO SELECIONADO</small><strong>{model || "Escolha sua Honda"}</strong><em>PRONTA PARA A PRÓXIMA FASE</em></span>
-          <span className="quote-bike-side-mark">HONDA <i/> CONSÓRCIO</span>
+          <span className="quote-bike-side-mark"><SellerSymbol size={15}/> {seller?.display_name || "HONDA"} <i/> CONSÓRCIO</span>
         </div>
       </div>
       <section className="quote-card">
@@ -105,7 +112,7 @@ export default function ProposalWizard({ seller, initialModel = "", onBack }) {
         <label className="quote-label" htmlFor="quote-notes">Quer deixar algum detalhe? <small>OPCIONAL</small></label>
         <textarea id="quote-notes" rows="3" value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Ex.: quero saber sobre lance, disponibilidade..."/>
         {errors.whatsapp && <small className="quote-error">{errors.whatsapp}</small>}
-        <button type="button" className="quote-send" onClick={send}><MessageCircle size={19}/> Ir para meu WhatsApp <ArrowRight size={18}/></button>
+        <button type="button" className="quote-send" onClick={send}><MessageCircle size={19}/> {seller?.button_text || "Ir para meu WhatsApp"} <ArrowRight size={18}/></button>
         <p className="quote-legal">Valores e condições estão sujeitos à confirmação na proposta oficial. Seguro prestamista é acrescido somente quando contratado.</p>
       </section>
     </section>
