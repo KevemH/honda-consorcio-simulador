@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Bike, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
-import { models } from "./catalog";
+import { models, modelImages } from "./catalog";
 import { officialPrices, officialCatalogUpdatedAt, planLabels } from "./officialCatalog";
 import { normalizeBrazilWhatsapp } from "./lib/validation";
 
@@ -67,7 +67,7 @@ export default function ProposalWizard({ seller, initialModel = "", onBack }) {
         <h1>Escolha. Simule.<br/><em>Chame no WhatsApp.</em></h1>
         <p>Escolha sua Honda, confira as condições disponíveis e fale diretamente com seu consultor.</p>
         <div className="quote-trust"><ShieldCheck size={16}/> Atendimento feito por {seller?.display_name || "seu consultor Honda"}</div>
-        <div className="quote-orbit"><div className="quote-orbit-inner"><Bike size={78}/><span>HONDA</span></div></div>
+        <div className="quote-bike-display"><div className="quote-bike-glow"/><img key={model} src={modelImages[model] || ""} alt={model ? "Honda "+model : "Escolha uma Honda"} onError={e=>{e.currentTarget.style.visibility="hidden";}}/><span className="quote-bike-caption"><small>SUA ESCOLHA</small><strong>{model || "Escolha sua Honda"}</strong></span></div>
       </div>
       <section className="quote-card">
         <div className="quote-card-head"><span>01 / SUA SIMULAÇÃO</span><span className="quote-chip">RÁPIDO E FÁCIL</span></div>
