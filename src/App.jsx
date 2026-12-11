@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, Bike, CheckCircle2, ChevronRight, CircleUserR
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 import { slugify, normalizeBrazilWhatsapp, isValidBrazilWhatsapp } from "./lib/validation";
 import ProposalWizard from "./ProposalWizard";
+import { models } from "./catalog";
 import "./styles.css";
 import "./platform.css";
 
@@ -277,7 +278,16 @@ function App() {
     const normalizedSellerWhatsapp = normalizeBrazilWhatsapp(publicProfile.whatsapp);
     const hasWhatsapp = Boolean(normalizedSellerWhatsapp);
     const whatsappUrl = hasWhatsapp ? "https://wa.me/" + normalizedSellerWhatsapp : null;
-    const featuredModels = [{name:"Pop 110i ES",type:"URBANA",image:"https://www.honda.com.br/motos/sites/hda/files/2026-04/HOME_Lateral_860x550_Pop%20azul.webp"},{name:"Biz 125",type:"PRATICIDADE",image:"https://www.honda.com.br/motos/sites/hda/files/2026-05/Home%20-%20EX%20-%20Cinza%20Perolizado%20%28%20Pearl%20Stark%20Gray%20%29%20HERO.webp"},{name:"CG 160 Titan",type:"STREET",image:"https://www.honda.com.br/motos/sites/hda/files/2026-10/CG%20Titan%20Lateral%20Azul%20copy_1.webp"},{name:"NXR 160 Bros",type:"ADVENTURE",image:"https://www.honda.com.br/motos/sites/hda/files/2026-09/0260%20HONDA%20MOTOS%2031-08-26%20ok%20b.webp"}];
+    const featuredModels = models.map(name => ({
+      name,
+      type: name.startsWith("Pop") || name.startsWith("Biz") || name.startsWith("Elite") ? "URBANA" :
+        name.startsWith("CG") || name.startsWith("CB") ? "STREET" :
+        name.includes("Bros") || name.includes("XRE") || name.includes("Tornado") || name.includes("Africa") || name.includes("TRX") ? "ADVENTURE" : "SCOOTER / TOURING",
+      image: name === "Pop 110i ES" ? "https://www.honda.com.br/motos/sites/hda/files/2026-04/HOME_Lateral_860x550_Pop%20azul.webp" :
+        name.startsWith("Biz") ? "https://www.honda.com.br/motos/sites/hda/files/2026-05/Home%20-%20EX%20-%20Cinza%20Perolizado%20%28%20Pearl%20Stark%20Gray%20%29%20HERO.webp" :
+        name === "CG 160 Titan" ? "https://www.honda.com.br/motos/sites/hda/files/2026-10/CG%20Titan%20Lateral%20Azul%20copy_1.webp" :
+        name.includes("Bros") ? "https://www.honda.com.br/motos/sites/hda/files/2026-09/0260%20HONDA%20MOTOS%2031-08-26%20ok%20b.webp" : ""
+    }));
     const ProfileSymbol = PROFILE_SYMBOLS.find(item=>item.id===publicProfile.profile_symbol)?.Icon || Bike;
     return <main className="public-profile storefront" style={{"--brand":publicProfile.theme_primary || "#ff2948","--page-bg":"#09090e","--ink":"#f7f7fa"}}>
       <header className="store-header">
@@ -302,8 +312,8 @@ function App() {
 
       <section className="store-models" id="modelos">
         <div className="store-section-head"><div><span className="store-eyebrow dark">ESCOLHA A SUA HONDA</span><h2>Qual delas combina<br/>com a sua próxima fase?</h2></div><button onClick={()=>document.getElementById("modelos")?.scrollIntoView({behavior:"smooth"})}>Ver opções de consórcio <ArrowUpRight size={16}/></button></div>
-        <div className="store-model-grid">{featuredModels.map((model,index)=><button className={"store-model-card model-tone-"+index} key={model.name} onClick={()=>{setSelectedModel(model.name);setShowWizard(true);}}><span className="model-card-top"><small>{model.type}</small><ArrowUpRight size={17}/></span><span className="model-bike-art"><img src={model.image} alt={"Honda "+model.name} loading="lazy"/></span><span className="model-card-bottom"><strong>{model.name}</strong><small>Conhecer planos e parcelas <ChevronRight size={14}/></small></span></button>)}</div>
-        <p className="store-model-note">Os modelos e as condições disponíveis são confirmados durante a simulação com seu consultor.</p>
+        <div className="store-model-grid">{featuredModels.map((model,index)=><button className={"store-model-card model-tone-"+index} key={model.name} onClick={()=>{setSelectedModel(model.name);setShowWizard(true);}}><span className="model-card-top"><small>{model.type}</small><ArrowUpRight size={17}/></span><span className="model-bike-art">{model.image ? <img src={model.image} alt={"Honda "+model.name} loading="lazy"/> : <span className="model-bike-placeholder"><Bike size={76}/><small>HONDA</small></span>}</span><span className="model-card-bottom"><strong>{model.name}</strong><small>Conhecer planos e parcelas <ChevronRight size={14}/></small></span></button>)}</div>
+        <p className="store-model-note">Modelos da tabela Honda de dezembro/2026. Escolha sua moto para ver as modalidades e os prazos disponíveis.</p>
       </section>
 
       <section className="store-consortium" id="consorcio">
