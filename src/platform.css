@@ -492,3 +492,50 @@ body{background:#08080b;color:var(--night-white)}
 @media(max-width:640px){.theme-palette-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-symbol-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.personalization-section{padding:15px}}
 
 .model-bike-placeholder{position:relative;z-index:1;display:grid;justify-items:center;gap:10px;color:var(--brand,#ff2948);filter:drop-shadow(0 10px 18px #0008)}.model-bike-placeholder small{font:800 9px 'DM Sans',sans-serif;letter-spacing:.24em}
+
+
+/* Motion system: polished, restrained and consistent across the platform */
+@keyframes honda-rise-in{from{opacity:0;transform:translate3d(0,24px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes honda-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes honda-soft-scale{from{opacity:0;transform:scale(.965)}to{opacity:1;transform:scale(1)}}
+@keyframes honda-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes honda-glow-pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--brand,#ff2948) 0%,transparent),0 12px 36px #0003}50%{box-shadow:0 0 30px color-mix(in srgb,var(--brand,#ff2948) 18%,transparent),0 16px 42px #0004}}
+@keyframes honda-ring{from{transform:scale(.88);opacity:.65}to{transform:scale(1.14);opacity:0}}
+@keyframes honda-shimmer{0%{background-position:150% 0}100%{background-position:-150% 0}}
+@keyframes honda-card-in{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes honda-slide-in{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+
+.marketing-shell,.platform-shell,.dashboard-shell,.public-profile,.quick-quote{animation:honda-fade-in .55s ease both}
+.marketing-nav,.store-header,.dashboard-topbar{animation:honda-rise-in .65s cubic-bezier(.2,.75,.25,1) both}
+.marketing-hero-copy,.store-hero-content,.dashboard-heading{animation:honda-rise-in .8s .08s cubic-bezier(.2,.75,.25,1) both}
+.marketing-visual,.store-hero-product,.store-consortium-art{animation:honda-soft-scale .9s .16s cubic-bezier(.2,.75,.25,1) both}
+.marketing-strip,.store-proofbar,.store-consortium,.store-about,.marketing-how,.marketing-bottom-cta,.editor-card,.vendor-welcome-card,.share-card,.setup-card,.auth-card{animation:honda-rise-in .7s cubic-bezier(.2,.75,.25,1) both}
+.marketing-feature,.how-steps>div,.store-model-card,.stat-card,.vendor-row,.quote-card{animation:honda-card-in .65s cubic-bezier(.2,.75,.25,1) both}
+.store-model-card:nth-child(6n+2),.marketing-feature:nth-child(2),.how-steps>div:nth-child(2){animation-delay:.06s}
+.store-model-card:nth-child(6n+3),.marketing-feature:nth-child(3),.how-steps>div:nth-child(3){animation-delay:.12s}
+.store-model-card:nth-child(6n+4),.marketing-feature:nth-child(4),.how-steps>div:nth-child(4){animation-delay:.18s}
+.store-model-card:nth-child(6n+5){animation-delay:.24s}
+.store-model-card:nth-child(6n){animation-delay:.30s}
+.store-model-card,.marketing-feature,.how-steps>div,.vendor-row,.stat-card,.store-whatsapp,.store-hero-actions button,.store-models .store-section-head button,.quote-send,.primary-btn,.marketing-primary,.nav-cta,.theme-swatch,.profile-symbol-option{transition:transform .28s cubic-bezier(.2,.75,.25,1),box-shadow .28s ease,border-color .28s ease,background-color .28s ease,filter .28s ease}
+.store-model-card:hover,.marketing-feature:hover,.how-steps>div:hover,.vendor-row:hover,.stat-card:hover{transform:translateY(-7px);box-shadow:0 22px 50px #0003;border-color:color-mix(in srgb,var(--brand,#ff2948) 42%,#ffffff22)}
+.store-model-card:hover .model-bike-art img{transform:translateY(-7px) scale(1.045)}
+.model-bike-art img{transition:transform .55s cubic-bezier(.2,.75,.25,1),filter .4s ease;filter:drop-shadow(0 18px 18px #0005)}
+.store-hero-product img{animation:honda-float 5s ease-in-out infinite;filter:drop-shadow(0 24px 28px #0007)}
+.store-product-orbit,.consortium-ring{animation:honda-ring 4.2s ease-out infinite}
+.store-product-orbit:after,.consortium-ring.ring-two{animation-delay:2.1s}
+.store-whatsapp,.quote-send{position:relative;overflow:hidden}
+.store-whatsapp:hover,.quote-send:hover,.primary-btn:hover,.marketing-primary:hover,.nav-cta:hover{transform:translateY(-3px);filter:brightness(1.08);box-shadow:0 12px 30px color-mix(in srgb,var(--brand,#ff2948) 28%,transparent)}
+.store-whatsapp:active,.quote-send:active,.primary-btn:active,.marketing-primary:active{transform:translateY(0) scale(.985)}
+.store-whatsapp:before,.quote-send:before,.marketing-primary:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 25%,#ffffff30 48%,transparent 70%);background-size:220% 100%;opacity:0;transition:opacity .25s}
+.store-whatsapp:hover:before,.quote-send:hover:before,.marketing-primary:hover:before{opacity:1;animation:honda-shimmer 1s ease}
+.store-online-dot{animation:honda-glow-pulse 2.6s ease-in-out infinite}
+.store-logo-symbol,.platform-logo,.marketing-brand-mark{transition:transform .35s cubic-bezier(.2,.75,.25,1),box-shadow .35s ease}
+.store-logo:hover .store-logo-symbol,.marketing-brand:hover .marketing-brand-mark{transform:rotate(-8deg) scale(1.08);box-shadow:0 8px 25px color-mix(in srgb,var(--brand,#ff2948) 28%,transparent)}
+.quote-card{animation-delay:.12s}
+.quote-price{animation:honda-soft-scale .55s ease both}
+.quote-selected-model{animation:honda-slide-in .4s ease both}
+input,select,textarea{transition:border-color .22s ease,box-shadow .22s ease,background-color .22s ease}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px color-mix(in srgb,var(--brand,#ff2948) 14%,transparent)}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
