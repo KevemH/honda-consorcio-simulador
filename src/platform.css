@@ -648,3 +648,43 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px color-mix(in srgb,v
 @media(prefers-reduced-motion:reduce){
  .quick-quote .quote-bike-image,.quick-quote .quote-bike-glow,.quick-quote .quote-bike-orbit{animation:none!important}
 }
+
+
+/* MOTION SYSTEM 2.0 - movimento consistente em toda a plataforma */
+:root{--motion-fast:180ms;--motion-base:320ms;--motion-slow:650ms;--motion-ease:cubic-bezier(.2,.75,.25,1)}
+@keyframes motion-page-in{from{opacity:0;translate:0 16px;filter:blur(5px)}to{opacity:1;translate:0 0;filter:blur(0)}}
+@keyframes motion-card-in{from{opacity:0;translate:0 22px;scale:.985}to{opacity:1;translate:0 0;scale:1}}
+@keyframes motion-soft-glow{0%,100%{box-shadow:0 12px 35px #0000000a}50%{box-shadow:0 18px 48px #ff29481c}}
+@keyframes motion-sheen{0%{background-position:180% 0}100%{background-position:-180% 0}}
+@keyframes motion-dot{0%,100%{scale:1;opacity:.75}50%{scale:1.35;opacity:1}}
+.platform-shell,.dashboard-shell,.public-profile,.marketing-shell,.quick-quote{animation:motion-page-in .7s var(--motion-ease) both}
+.setup-card,.auth-card,.dashboard-heading,.share-card,.editor-card,.stat-card,.vendor-row,.public-person,.store-hero-content,.store-hero-product,.store-section-head,.store-proofbar,.store-model-card,.store-consultant-card,.marketing-feature,.marketing-how,.marketing-bottom-cta,.quote-card{animation:motion-card-in .65s var(--motion-ease) both}
+.stat-card:nth-child(2),.vendor-row:nth-child(2),.store-model-card:nth-child(2),.marketing-feature:nth-child(2){animation-delay:70ms}
+.stat-card:nth-child(3),.vendor-row:nth-child(3),.store-model-card:nth-child(3),.marketing-feature:nth-child(3){animation-delay:140ms}
+.vendor-row:nth-child(4),.store-model-card:nth-child(4),.marketing-feature:nth-child(4){animation-delay:210ms}
+.platform-logo,.store-logo-symbol,.feature-icon,.vendor-avatar,.preview-dot{transition:transform var(--motion-base) var(--motion-ease),box-shadow var(--motion-base) ease,filter var(--motion-base) ease}
+.platform-logo:hover,.feature-icon:hover{transform:translateY(-4px) rotate(-7deg) scale(1.06);box-shadow:0 12px 26px #d20a2e30}
+.setup-card,.auth-card,.editor-card,.share-card,.stat-card,.vendor-row,.marketing-feature,.store-model-card,.store-consultant-card{transition:transform var(--motion-base) var(--motion-ease),border-color var(--motion-base) ease,box-shadow var(--motion-base) ease}
+.setup-card:hover,.auth-card:hover,.editor-card:hover,.marketing-feature:hover{border-color:#ff29483b;box-shadow:0 24px 65px #00000012}
+.stat-card:hover,.vendor-row:hover,.share-card:hover{transform:translateY(-3px);box-shadow:0 14px 32px #17171b0d}
+.store-model-card{transform:translateZ(0);will-change:transform}
+.store-model-card:hover{transform:translateY(-8px) scale(1.012);box-shadow:0 24px 55px #0005}
+.store-model-card img{transition:transform .7s var(--motion-ease),filter .5s ease}
+.store-model-card:hover img{transform:translateY(-7px) scale(1.055);filter:drop-shadow(0 22px 17px #0009)}
+button,a,.primary-btn,.secondary-btn,.nav-cta,.marketing-primary,.store-whatsapp,.quote-send,.logout-btn,.vendor-actions button{transition:transform var(--motion-fast) var(--motion-ease),background-color var(--motion-fast) ease,border-color var(--motion-fast) ease,box-shadow var(--motion-fast) ease,color var(--motion-fast) ease,filter var(--motion-fast) ease}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--brand,#ff2948);outline-offset:3px}
+.platform-form input,.editor-grid input,.editor-grid textarea,.quote-card input,.quote-card select,.quote-card textarea{transition:border-color .25s ease,box-shadow .25s ease,background .25s ease,transform .25s ease}
+.platform-form input:focus,.editor-grid input:focus,.editor-grid textarea:focus,.quote-card input:focus,.quote-card select:focus,.quote-card textarea:focus{transform:translateY(-1px);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand,#ff2948) 15%,transparent)}
+.status-pill.pending{animation:motion-dot 2.4s ease-in-out infinite}
+.platform-loading:after{content:"";width:34px;height:3px;margin:14px auto 0;display:block;border-radius:4px;background:linear-gradient(90deg,#ff2948 0 35%,#ffffff24 35% 100%);background-size:200% 100%;animation:motion-sheen 1.1s linear infinite}
+.store-hero-product img{transition:transform .8s var(--motion-ease),filter .6s ease}
+.store-hero-product:hover img{transform:translateY(-10px) rotate(-1.5deg) scale(1.035);filter:drop-shadow(0 28px 30px #0009)}
+.store-hero-product .store-product-orbit{animation:quote-orbit-spin 28s linear infinite}
+.store-proofbar>div{transition:transform .3s var(--motion-ease),color .3s ease}
+.store-proofbar>div:hover{transform:translateY(-4px);color:var(--brand,#ff2948)}
+.marketing-hero-copy>*{animation:motion-page-in .7s var(--motion-ease) both}
+.marketing-hero-copy>*:nth-child(2){animation-delay:80ms}.marketing-hero-copy>*:nth-child(3){animation-delay:150ms}.marketing-hero-copy>*:nth-child(4){animation-delay:220ms}
+@media(hover:none){.store-model-card:hover,.stat-card:hover,.vendor-row:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-timeline:none!important}
+}
