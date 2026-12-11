@@ -67,7 +67,17 @@ export default function ProposalWizard({ seller, initialModel = "", onBack }) {
         <h1>Escolha. Simule.<br/><em>Chame no WhatsApp.</em></h1>
         <p>Escolha sua Honda, confira as condições disponíveis e fale diretamente com seu consultor.</p>
         <div className="quote-trust"><ShieldCheck size={16}/> Atendimento feito por {seller?.display_name || "seu consultor Honda"}</div>
-        <div className="quote-bike-display"><div className="quote-bike-glow"/><img key={model} src={modelImages[model] || ""} alt={model ? "Honda "+model : "Escolha uma Honda"} onError={e=>{e.currentTarget.style.visibility="hidden";}}/><span className="quote-bike-caption"><small>SUA ESCOLHA</small><strong>{model || "Escolha sua Honda"}</strong></span></div>
+        <div className="quote-bike-stage">
+          <div className="quote-bike-grid" aria-hidden="true"/>
+          <div className="quote-bike-glow"/>
+          <div className="quote-bike-orbit quote-bike-orbit-one"/>
+          <div className="quote-bike-orbit quote-bike-orbit-two"/>
+          <div className="quote-bike-floor"/>
+          <div className="quote-bike-reflection"/>
+          <img key={model} className="quote-bike-image" src={modelImages[model] || ""} alt={model ? "Honda "+model : "Escolha uma Honda"} onError={e=>{e.currentTarget.style.visibility="hidden";}}/>
+          <span className="quote-bike-caption"><small>MODELO SELECIONADO</small><strong>{model || "Escolha sua Honda"}</strong><em>PRONTA PARA A PRÓXIMA FASE</em></span>
+          <span className="quote-bike-side-mark">HONDA <i/> CONSÓRCIO</span>
+        </div>
       </div>
       <section className="quote-card">
         <div className="quote-card-head"><span>01 / SUA SIMULAÇÃO</span><span className="quote-chip">RÁPIDO E FÁCIL</span></div>
