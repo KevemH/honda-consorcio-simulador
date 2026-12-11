@@ -3,6 +3,7 @@ from pathlib import Path
 import re
 import requests
 from PIL import Image
+import numpy as np
 from rembg import remove, new_session
 
 # Imagens oficiais e imagens de produto Honda. Cada arquivo processado é salvo
@@ -35,14 +36,15 @@ SOURCES = {
     "NX 500": BASE + "2025-05/PROOM_Honda%20NX%20500_ESTUDIO_VERMELHO_%20%284%29_0.jpg",
     "NC 750X": BASE + "2022-07/Honda%20NC750X_ESTUDIO_%20%282%29_VERMELHA_0.jpg",
     "XL 750 Transalp": BASE + "2025-11/MINIATURA_XL750%20Transalp_.jpg",
-    "CB 650R": BASE + "2022-07/CARROSEL_CB%20650R%202023_ESTUDIO_CHAPADA_0.jpg",
+    "CB 650R": BASE + "2022-11/CARROSEL_CB%20650R%202023_ESTUDIO_CHAPADA_0.jpg",
     "Africa Twin 70%": BASE + "2022-01/CRF%201100L.png",
     "TRX 420": BASE + "2021-07/TRX420FOURTRAX%20%281%29.png",
 }
 
 OUT = Path("public/images/motos")
 OUT.mkdir(parents=True, exist_ok=True)
-session = new_session("u2net")
+# BirefNet preserva melhor contornos finos, raios, discos e pneus.
+session = new_session("birefnet-general")
 http = requests.Session()
 http.headers.update({"User-Agent": "Mozilla/5.0 HondaConsorcioImagePipeline/1.0"})
 
@@ -60,10 +62,38 @@ for model, url in SOURCES.items():
             response.raise_for_status()
             original = Image.open(BytesIO(response.content)).convert("RGBA")
             # Remove fundo sem remover componentes claros da motocicleta.
-            cutout = remove(original, session=session, alpha_matting=True,
-                            alpha_matting_foreground_threshold=240,
-                            alpha_matting_background_threshold=10,
-                            alpha_matting_erode_size=10)
+            cutout = remove(original, session=session, alpha_matting=False).convert("RGBA")
+
+            # Remove a contaminação branca das bordas sem clarear as partes
+            # opacas da moto, principalmente pneus, rodas e raios.
+            rgba = np.asarray(cutout).copy()
+            alpha = rgba[:, :, 3].astype(np.float32) / 255.0
+            edge = (alpha > 0.015) & (alpha < 0.985)
+            if np.any(edge):
+                rgb = rgba[:, :, :3].astype(np.float32)
+                a = np.maximum(alpha[:, :, None], 0.06)
+                decontaminated = (rgb - (1.0 - a) * 255.0) / a
+                rgb[edge] = np.clip(decontaminated[edge], 0, 255)
+                rgba[:, :, :3] = rgb.astype(np.uint8)
+
+            # Remove pixels residuais quase transparentes e enquadra a moto
+            # com margem uniforme para ela ocupar melhor o espaço disponível.
+            rgba[:, :, 3][alpha < 0.012] = 0
+            cutout = Image.fromarray(rgba, "RGBA")
+            bounds = cutout.getchannel("A").getbbox()
+            if bounds:
+                left, top, right, bottom = bounds
+                pad_x = max(24, int((right - left) * 0.045))
+                pad_y = max(24, int((bottom - top) * 0.045))
+                bounds = (
+                    max(0, left - pad_x), max(0, top - pad_y),
+                    min(cutout.width, right + pad_x),
+                    min(cutout.height, bottom + pad_y)
+                )
+                cutout = cutout.crop(bounds)
+
+            # Limite de resolução mantém nitidez sem gerar PNGs gigantes.
+            cutout.thumbnail((1800, 1400), Image.Resampling.LANCZOS)
             cache[url] = cutout
         output = OUT / (slug(model) + ".png")
         cache[url].save(output, format="PNG", optimize=True)
