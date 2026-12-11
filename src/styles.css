@@ -14,3 +14,23 @@ body:has(.wizard){background:#f6f6f8}
 .primary-btn{box-shadow:0 7px 18px #c9002025}
 .site-footer{justify-content:center}
 @media(max-width:700px){.wizard{box-shadow:0 12px 35px #17171b0a}}
+
+
+/* Microinterações e transições do simulador */
+@keyframes wizard-panel-enter{from{opacity:0;transform:translateY(14px) scale(.992);filter:blur(3px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes wizard-progress-glow{0%,100%{filter:drop-shadow(0 0 0 transparent)}50%{filter:drop-shadow(0 0 5px #ff294866)}}
+.wizard .panel{animation:wizard-panel-enter .48s cubic-bezier(.2,.75,.25,1) both}
+.wizard .model-option,.wizard .choice{transition:transform .22s cubic-bezier(.2,.75,.25,1),box-shadow .22s ease,border-color .22s ease,background .22s ease,color .22s ease}
+.wizard .model-option:hover,.wizard .choice:hover{transform:translateY(-3px);box-shadow:0 9px 22px #c9002012}
+.wizard .model-option.selected,.wizard .choice.selected{box-shadow:0 7px 20px #c9002017}
+.wizard .progress span{animation:wizard-progress-glow 2.4s ease-in-out infinite}
+.wizard .step-nav div span{transition:transform .25s ease,background .25s ease,border-color .25s ease}
+.wizard .step-nav div.active span{transform:scale(1.12)}
+.wizard .summary-strip,.wizard .review-card{animation:wizard-panel-enter .45s ease both}
+.wizard .primary-btn,.wizard .back-btn{transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+.wizard .primary-btn:hover{transform:translateY(-3px);box-shadow:0 12px 28px #c9002038}
+.wizard .primary-btn:active,.wizard .back-btn:active{transform:scale(.98)}
+.quick-quote .quote-price{animation:wizard-panel-enter .5s ease both}
+.quick-quote .quote-send{transition:transform .25s ease,box-shadow .25s ease,filter .25s ease}
+.quick-quote .quote-send:hover{transform:translateY(-4px);box-shadow:0 16px 38px #ff294844}
+.quick-quote .quote-send:active{transform:scale(.985)}
