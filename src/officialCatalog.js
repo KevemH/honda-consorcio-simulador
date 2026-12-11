@@ -1,43 +1,42 @@
-// Tabela oficial Honda Consórcio com vigência em 01/12/2026.
-// Fonte: PDF "Tabela de Preços CNH" enviado pelo usuário.
-// Valores por prazo são registrados somente quando transcritos da tabela.
-// Formato: [com seguro prestamista, sem seguro prestamista].
+// Dados transcritos da Tabela de Preços CNH enviada pelo usuário.
+// Vigência 01/12/2026. Valores: [com seguro prestamista, sem seguro prestamista].
+// Prazos ausentes no documento ficam sem chave e aparecem como "Sob consulta".
 export const officialCatalogUpdatedAt = "2026-12-01";
 export const officialCatalogSource = "Tabela de Preços CNH - vigência 01/12/2026";
+export const standardTerms = [12,18,24,36,48,60,80,99];
+export const advanceTerms = [72];
+
+const row = (withInsurance, withoutInsurance, terms=standardTerms) =>
+  Object.fromEntries(terms.map((term,i)=>withInsurance[i] == null || withoutInsurance[i] == null ? null : [term,[withInsurance[i],withoutInsurance[i]]]).filter(Boolean));
 
 export const officialPrices = {
-  "Pop 110i ES": { slug: "pop-110i-es", vouDeHonda: { 80: [197.73, 193.26] } },
-  "Pop 110i +10": { slug: "pop-110i-mais-10", vouDeHonda: { 80: [217.49, 212.58] } },
-  "Biz 125 ES": { slug: "biz-125-es", vouDeHonda: { 80: [251.87, 246.19] }, vouDeHondaPlus: { 80: [274.54, 268.34] } },
-  "Biz 125 EX": { slug: "biz-125-ex", vouDeHonda: { 80: [311.76, 304.72] }, vouDeHondaPlus: { 80: [339.82, 332.14] } },
-  "Elite 125": { slug: "elite-125", vouDeHonda: { 80: [266.27, 260.26] }, vouDeHondaPlus: { 80: [290.24, 283.68] } },
-  "PCX": { slug: "pcx", vouDeHonda: { 80: [348.80, 340.93] }, vouDeHondaPlus: { 80: [376.70, 368.20] } },
-  "PCX ABS": { slug: "pcx-abs", vouDeHonda: { 80: [382.60, 373.96] }, vouDeHondaPlus: { 80: [413.21, 403.88] } },
-  "Honda ADV": { slug: "honda-adv", vouDeHonda: { 80: [472.44, 461.78] }, vouDeHondaPlus: { 80: [510.24, 498.72] } },
-  "CG 160 Start": { slug: "cg-160-start", vouDeHonda: { 80: [328.60, 321.18] }, vouDeHondaPlus: { 80: [358.17, 350.09] } },
-  "CG 160 Fan": { slug: "cg-160-fan", vouDeHonda: { 80: [358.61, 350.51] }, vouDeHondaPlus: { 80: [390.88, 382.06] } },
-  "CG 160 Titan": { slug: "cg-160-titan", vouDeHonda: { 80: [384.71, 376.03] }, vouDeHondaPlus: { 80: [415.49, 406.11] } },
-  "NXR 160 Bros CBS": { slug: "nxr-160-bros-cbs", vouDeHonda: { 80: [415.52, 406.14] }, vouDeHondaPlus: { 80: [448.76, 438.63] } },
-  "NXR 160 Bros ABS": { slug: "nxr-160-bros-abs", vouDeHonda: { 80: [435.80, 425.96] }, vouDeHondaPlus: { 80: [470.66, 460.04] } },
-  "CB 300F Twister ABS": { slug: "cb-300f-twister-abs", vouDeHonda: { 80: [483.10, 472.19] }, vouDeHondaPlus: { 80: [514.50, 502.89] } },
-  "XRE 190": { slug: "xre-190", vouDeHonda: { 80: [450.81, 440.64] }, vouDeHondaPlus: { 80: [480.12, 469.28] } },
-  "Sahara 300": { slug: "sahara-300", vouDeHonda: { 80: [583.12, 569.95] }, vouDeHondaPlus: { 80: [621.02, 607.00] } },
-  "Sahara 300 Adventure": { slug: "sahara-300-adventure", vouDeHonda: { 80: [602.68, 589.08] }, vouDeHondaPlus: { 80: [641.86, 627.37] } },
-  "XR 300L Tornado": { slug: "xr-300l-tornado", vouDeHonda: { 80: [568.04, 555.21] }, vouDeHondaPlus: { 80: [604.96, 591.30] } },
-  "CRF 300F": { slug: "crf-300f", vouDeHonda: { 80: [441.24, 431.28] } },
-  "CB 500 Hornet": { slug: "cb-500-hornet", advance: { 72: [787.72, 776.53] } },
-  "CB 750 Hornet": { slug: "cb-750-hornet", advance: { 72: [980.34, 966.42] } },
-  "CB 1000 Hornet 70%": { slug: "cb-1000-hornet-70", advance: { 72: [968.42, 954.67] } },
-  "NX 500": { slug: "nx-500", advance: { 72: [837.67, 825.77] } },
-  "NC 750X": { slug: "nc-750x", advance: { 72: [1033.32, 1018.65] } },
-  "XL 750 Transalp": { slug: "xl-750-transalp", advance: { 72: [1194.54, 1177.58] } },
-  "CB 650R": { slug: "cb-650r", advance: { 72: [1075.68, 1060.41] } },
-  "Africa Twin 70%": { slug: "africa-twin-70", advance: { 72: [1078.04, 1062.73] } },
-  "TRX 420": { slug: "trx-420", advance: { 72: [998.13, 983.97] } }
+  "Pop 110i ES": { base:11893, standard:row([1208.34,810.27,611.24,415.57,315.44,256.10,197.73],[1204.17,806.08,607.04,411.30,310.95,251.74,193.26],[12,18,24,36,48,60,80]), documentation:null },
+  "Pop 110i +10": { base:13082, standard:row([1329.14,891.28,672.35,457.12,346.98,281.70,217.49],[1324.55,886.67,667.73,452.42,342.04,276.90,212.58],[12,18,24,36,48,60,80]) },
+  "Biz 125 ES": { base:15150, standard:row([1539.25,1032.17,778.64,529.38,401.83,326.23,251.87,212.50],[1533.94,1026.83,773.28,523.94,396.11,320.68,246.19,206.59]), documentation:row([1677.79,1125.06,848.72,577.03,437.99,355.59,274.54,231.62],[1671.99,1119.25,842.88,571.09,431.76,349.54,268.34,225.18]) },
+  "Biz 125 EX": { base:18752, standard:row([1905.22,1277.57,963.76,655.25,497.36,403.79,311.76,263.02],[1898.64,1270.97,957.13,648.51,490.29,396.92,304.72,255.71]), documentation:row([2076.69,1392.55,1050.50,714.22,542.13,440.13,339.82,286.69],[2069.52,1385.36,1043.28,706.87,534.41,432.64,332.14,278.72]) },
+  "Elite 125": { base:16016, standard:row([1627.24,1091.17,823.15,559.64,424.80,344.88,266.27,224.64],[1621.62,1085.53,817.48,553.89,418.75,339.01,260.26,218.40]), documentation:row([1773.69,1189.37,897.23,610.01,463.03,375.92,290.24,244.86],[1767.57,1183.23,891.06,603.74,456.44,369.52,283.68,238.06]) },
+  "PCX": { base:20980, standard:row([2131.59,1429.37,1078.27,733.10,556.46,451.77,348.80,294.27],[2124.23,1421.98,1070.85,725.56,548.54,444.08,340.93,286.09]), documentation:row([2302.11,1543.72,1164.53,791.75,600.98,487.91,376.70,317.81],[2294.16,1535.74,1156.52,783.60,592.42,479.60,368.20,308.98]) },
+  "PCX ABS": { base:23013, standard:row([null,null,1182.76,804.14,610.38,495.55,382.60,322.78],[null,null,1174.62,795.87,601.69,487.11,373.96,313.81]), documentation:row([null,null,1277.38,868.47,659.21,535.19,413.21,348.61],[null,null,1268.59,859.54,649.83,526.08,403.88,338.92]) },
+  "Honda ADV": { base:28417, standard:row([null,null,1460.50,992.97,753.71,611.91,472.44,398.58],[null,null,1450.45,982.75,742.99,601.49,461.78,387.50]), documentation:row([null,null,1577.34,1072.41,814.01,660.87,510.24,430.47],[null,null,1566.49,1061.37,802.43,649.61,498.72,418.50]) },
+  "CG 160 Start": { base:19765, standard:row([2008.14,1346.59,1015.83,690.64,524.23,425.61,328.60,277.23],[2001.21,1339.63,1008.84,683.54,516.77,418.36,321.18,269.52]), documentation:row([2188.87,1467.78,1107.25,752.80,571.41,463.91,358.17,302.18],[2181.31,1460.19,1099.63,745.06,563.28,456.01,350.09,293.78]) },
+  "CG 160 Fan": { base:21570, standard:row([2191.53,1469.56,1108.60,753.72,572.11,464.47,358.61,302.54],[2183.96,1461.97,1100.97,745.96,563.97,456.57,350.51,294.14]), documentation:row([2388.77,1601.83,1208.37,821.55,623.60,506.28,390.88,329.77],[2380.52,1593.54,1200.06,813.10,614.72,497.66,382.06,320.61]) },
+  "CG 160 Titan": { base:23140, standard:row([2351.04,1576.53,1189.29,808.58,613.75,498.28,384.71,324.56],[2342.93,1568.38,1181.10,800.26,605.01,489.80,376.03,315.55]), documentation:row([2539.13,1702.65,1284.43,873.26,662.85,538.14,415.49,350.53],[2530.36,1693.85,1275.59,864.28,653.42,528.98,406.11,340.79]) },
+  "NXR 160 Bros CBS": { base:24993, standard:row([null,null,1284.52,873.32,662.90,538.18,415.52,350.55],[null,null,1275.68,864.34,653.46,529.02,406.14,340.81]), documentation:row([null,null,1387.29,943.19,715.93,581.24,448.76,378.60],[null,null,1377.74,933.49,705.74,571.34,438.63,368.08]) },
+  "NXR 160 Bros ABS": { base:26213, standard:row([null,null,1347.23,915.95,695.25,564.45,435.80,367.67],[null,null,1337.96,906.53,685.36,554.84,425.96,357.45]), documentation:row([null,null,1455.00,989.23,750.87,609.61,470.66,397.08],[null,null,1444.99,979.06,740.19,599.23,460.04,386.05]) },
+  "CB 300F Twister ABS": { base:29058, standard:row([null,null,1493.44,1015.37,770.71,625.72,483.10,407.57],[null,null,1483.17,1004.92,759.75,615.06,472.19,396.25]), documentation:row([null,null,1590.52,1081.37,820.81,666.39,514.50,434.06],[null,null,1579.57,1070.24,809.13,655.04,502.89,422.00]) },
+  "XRE 190": { base:27116, standard:row([null,null,1393.64,947.51,719.21,583.90,450.81,380.33],[null,null,1384.05,937.76,708.97,573.96,440.64,369.76]), documentation:row([null,null,1484.22,1009.10,765.95,621.85,480.12,405.05],[null,null,1474.01,998.72,755.05,611.26,469.28,393.80]) },
+  "XRE 300 ABS SA": { base:35074, standard:row([null,null,1802.64,1225.58,930.28,755.26,583.12,491.95],[null,null,1790.24,1212.98,917.04,742.40,569.95,478.28]), documentation:row([null,null,1919.81,1305.25,990.75,804.35,621.02,523.93],[null,null,1906.60,1291.82,976.65,790.66,607.00,509.37]) },
+  "XRE 300 Sahara ADV": { base:36251, standard:row([null,null,1863.13,1266.71,961.50,780.60,602.68,508.46],[null,null,1850.31,1253.68,947.81,767.31,589.08,494.33]), documentation:row([null,null,1984.24,1349.05,1023.99,831.34,641.86,541.51],[null,null,1970.58,1335.17,1009.42,817.19,627.37,526.46]) },
+  "XR 300L Tornado": { base:34167, standard:row([null,null,1756.02,1193.89,906.22,735.73,568.04,479.23],[null,null,1743.94,1181.61,893.32,723.20,555.21,465.91]), documentation:row([null,null,1870.17,1271.49,965.13,783.55,604.96,510.38],[null,null,1857.30,1258.41,951.39,770.21,591.30,496.20]) },
+  "CRF 300F": { base:26540, standard:row([null,null,1364.03,927.38,703.93,571.49,441.24,372.25],[null,null,1354.65,917.84,693.91,561.76,431.28,361.91]) },
+  "CB 500 Hornet": { advance:row([787.72],[776.53],advanceTerms) },
+  "CB 750 Hornet": { advance:row([980.34],[966.42],advanceTerms) },
+  "CB 1000 Hornet 70%": { advance:row([968.42],[954.67],advanceTerms) },
+  "NX 500": { advance:row([837.67],[825.77],advanceTerms) },
+  "NC 750X": { advance:row([1033.32],[1018.65],advanceTerms) },
+  "XL 750 Transalp": { advance:row([1194.54],[1177.58],advanceTerms) },
+  "CB 650R": { advance:row([1075.68],[1060.41],advanceTerms) },
+  "Africa Twin 70%": { advance:row([1078.04],[1062.73],advanceTerms) },
+  "TRX 420": { advance:row([998.13],[983.97],advanceTerms) }
 };
-
-export const planLabels = {
-  vouDeHonda: "VoudeHonda",
-  vouDeHondaPlus: "VoudeHonda+",
-  advance: "Advance"
-};
+export const planLabels = { standard:"Plano padrão", documentation:"Plano com documentação", advance:"Advance (72 meses)" };
