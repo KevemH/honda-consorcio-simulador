@@ -597,3 +597,54 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px color-mix(in srgb,v
 .auth-card .text-link{color:#ff8292}
 @media(max-width:900px){.auth-shell{grid-template-columns:1fr}.auth-showcase{min-height:auto;padding:25px 22px 10px}.auth-bike-stage{min-height:360px;margin:12px 0}.auth-bike-copy strong{font-size:34px}.auth-bike-copy p{font-size:12px}.auth-bike-3d{height:260px;width:108%;margin-left:-4%}.auth-card{width:min(100% - 28px,560px);margin:10px auto 28px}.auth-showcase-foot{display:none}}
 @media(max-width:520px){.auth-bike-stage{min-height:290px}.auth-bike-copy strong{font-size:28px}.auth-bike-copy p{max-width:280px}.auth-bike-3d{height:205px;margin-top:8px}}
+
+
+/* Proposta do cliente: palco cinematográfico para a moto escolhida */
+.quick-quote{min-height:100vh;background:radial-gradient(ellipse at 19% 48%,#35101d 0,transparent 36%),radial-gradient(ellipse at 76% 12%,#151b2c 0,transparent 32%),#080a11!important;color:#f7f7fb}
+.quick-quote .quote-layout{width:min(1480px,100%);margin:0 auto;padding:clamp(28px,4vw,58px) clamp(20px,4vw,64px);grid-template-columns:minmax(0,1.15fr) minmax(380px,.85fr);gap:clamp(30px,5vw,78px);align-items:center}
+.quick-quote .quote-intro{position:relative;min-height:690px;padding:34px 0 24px;justify-content:flex-start;isolation:isolate}
+.quick-quote .quote-intro:before{content:"";position:absolute;z-index:-2;inset:5% -8% 2% -12%;background:radial-gradient(ellipse at 48% 62%,#ff23401b,transparent 58%)}
+.quick-quote .quote-intro>h1{max-width:680px;font-size:clamp(42px,5vw,70px);line-height:.98;letter-spacing:-.055em}
+.quick-quote .quote-intro>p{max-width:470px;color:#c4c4d0;line-height:1.75}
+.quick-quote .quote-bike-stage{position:relative;isolation:isolate;display:grid;place-items:center;width:100%;height:clamp(340px,38vw,510px);margin:18px 0 0;perspective:1400px;overflow:visible}
+.quick-quote .quote-bike-grid{position:absolute;z-index:-3;inset:12% 0 0;background:linear-gradient(transparent 96%,#ff38551b 97%),linear-gradient(90deg,transparent 96%,#ff38551b 97%);background-size:38px 38px;mask-image:linear-gradient(transparent,#000 35%,transparent 95%);transform:perspective(520px) rotateX(62deg) scale(1.12);transform-origin:bottom}
+.quick-quote .quote-bike-glow{position:absolute;z-index:-2;width:min(82%,560px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ff1b423f 0,#a5163020 42%,transparent 70%);filter:blur(18px);animation:honda-glow-pulse 4.5s ease-in-out infinite}
+.quick-quote .quote-bike-orbit{position:absolute;z-index:-1;width:min(76%,470px);aspect-ratio:1;border:1px solid #ff536844;border-radius:50%;box-shadow:0 0 45px #ff18381a,inset 0 0 45px #ff18380c;transform:rotateX(68deg) rotateZ(-12deg)}
+.quick-quote .quote-bike-orbit-one{animation:quote-orbit-spin 18s linear infinite}
+.quick-quote .quote-bike-orbit-two{width:min(91%,560px);border-style:dashed;border-color:#ff53682b;transform:rotateX(68deg) rotateZ(28deg);animation:quote-orbit-spin 28s linear infinite reverse}
+.quick-quote .quote-bike-floor{position:absolute;z-index:-1;left:12%;right:12%;bottom:14%;height:35px;border-radius:50%;background:#ff173c55;filter:blur(27px)}
+.quick-quote .quote-bike-reflection{position:absolute;z-index:-1;left:16%;right:16%;bottom:7%;height:50px;background:linear-gradient(90deg,transparent,#ff29482b,transparent);filter:blur(20px);transform:perspective(100px) rotateX(55deg)}
+.quick-quote .quote-bike-image{position:relative;z-index:2;display:block;width:112%;max-width:850px;height:100%;object-fit:contain;object-position:center;transform:rotateY(-12deg) rotateX(2deg) scale(1.06);transform-style:preserve-3d;filter:drop-shadow(0 34px 25px #000c) drop-shadow(0 0 26px #ff173c38);animation:quote-bike-enter 1.15s cubic-bezier(.2,.75,.25,1) both,quote-bike-float 5.8s ease-in-out 1.15s infinite}
+.quick-quote .quote-bike-caption{position:absolute;z-index:3;left:3%;bottom:1%;display:grid;gap:5px;min-width:230px;padding:12px 18px;border-left:2px solid #ff5368;background:linear-gradient(90deg,#0c0d15f2,#0c0d1580 75%,transparent);backdrop-filter:blur(8px);animation:honda-slide-in .6s ease both}
+.quick-quote .quote-bike-caption small{font-size:9px;letter-spacing:.2em;color:#ff8797;font-weight:900}
+.quick-quote .quote-bike-caption strong{font:900 clamp(20px,2.3vw,30px)/1.1 Manrope;color:#fff}
+.quick-quote .quote-bike-caption em{font-style:normal;font-size:8px;letter-spacing:.16em;color:#a9a9b8}
+.quick-quote .quote-bike-side-mark{position:absolute;right:0;bottom:9%;display:flex;align-items:center;gap:9px;color:#ffffff5c;font-size:9px;font-weight:900;letter-spacing:.22em;writing-mode:vertical-rl}
+.quick-quote .quote-bike-side-mark i{display:block;width:1px;height:38px;background:#ff5368}
+.quick-quote .quote-card{width:100%;max-width:560px;justify-self:end;padding:clamp(24px,3vw,38px);border:1px solid #ff536866!important;border-radius:24px;background:linear-gradient(145deg,#19151dF2,#0d0e16F5)!important;box-shadow:0 30px 100px #000b,0 0 50px #ff18381c!important;backdrop-filter:blur(18px)}
+.quick-quote .quote-card-head{margin-bottom:24px}
+.quick-quote .quote-card select,.quick-quote .quote-card input,.quick-quote .quote-card textarea{background:#090e19;color:#fff;border:1px solid #343747;border-radius:12px;min-height:48px}
+.quick-quote .quote-card textarea{min-height:88px}
+.quick-quote .quote-label{margin-top:17px}
+@keyframes quote-orbit-spin{from{rotate:0deg}to{rotate:360deg}}
+@keyframes quote-bike-enter{from{opacity:0;transform:translate3d(-35px,25px,-100px) rotateY(-22deg) scale(.88)}to{opacity:1;transform:rotateY(-12deg) rotateX(2deg) scale(1.06)}}
+@keyframes quote-bike-float{0%,100%{translate:0 0}50%{translate:0 -11px}}
+@media(max-width:900px){
+ .quick-quote .quote-layout{grid-template-columns:1fr;gap:20px;padding:24px 18px}
+ .quick-quote .quote-intro{min-height:0;padding:12px 0 0}
+ .quick-quote .quote-intro>h1{font-size:clamp(36px,8vw,54px)}
+ .quick-quote .quote-bike-stage{height:clamp(260px,58vw,420px);margin:10px 0 14px}
+ .quick-quote .quote-bike-caption{left:0;bottom:0}
+ .quick-quote .quote-bike-side-mark{right:1%;bottom:12%}
+ .quick-quote .quote-card{max-width:none;justify-self:stretch}
+}
+@media(max-width:520px){
+ .quick-quote .quote-bike-stage{height:260px}
+ .quick-quote .quote-bike-image{width:115%}
+ .quick-quote .quote-bike-caption{min-width:0;padding:9px 12px}
+ .quick-quote .quote-bike-side-mark{display:none}
+ .quick-quote .quote-card{padding:20px;border-radius:18px}
+}
+@media(prefers-reduced-motion:reduce){
+ .quick-quote .quote-bike-image,.quick-quote .quote-bike-glow,.quick-quote .quote-bike-orbit{animation:none!important}
+}
