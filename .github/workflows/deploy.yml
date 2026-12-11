@@ -24,6 +24,19 @@ jobs:
         with:
           node-version: 20
 
+      - name: Setup Python for transparent motorcycle images
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install image processing tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "rembg[cpu]" pillow requests
+
+      - name: Download and remove motorcycle photo backgrounds
+        run: python scripts/remove-bike-backgrounds.py
+
       - name: Install dependencies
         run: npm install
 
