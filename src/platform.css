@@ -539,3 +539,35 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px color-mix(in srgb,v
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Catálogo completo: foto real em todos os cartões */
+.store-model-grid{grid-template-columns:repeat(4,minmax(0,1fr));}
+.model-bike-art{top:38px;bottom:52px;transform:none;opacity:1;overflow:hidden;padding:8px 10px;}
+.model-bike-art:before{width:78%;height:64%;background:radial-gradient(ellipse,color-mix(in srgb,var(--brand,#ff2948) 13%,transparent),transparent 72%);}
+.model-bike-art img{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;transform:none;filter:drop-shadow(0 16px 13px #0007);mix-blend-mode:screen;}
+.store-model-card:hover .model-bike-art img{transform:translateY(-5px) scale(1.055);}
+.model-bike-placeholder{position:relative;z-index:1;display:grid;justify-items:center;gap:8px;color:var(--brand,#ff2948);}
+
+/* Simulador: moto selecionada em destaque ao lado do formulário */
+.quote-layout{grid-template-columns:minmax(0,1fr) minmax(360px,460px);gap:clamp(28px,5vw,76px);align-items:center;}
+.quote-intro{min-height:650px;justify-content:flex-start;padding-top:42px;}
+.quote-bike-display{position:relative;isolation:isolate;display:grid;place-items:center;width:100%;height:365px;margin-top:16px;overflow:visible;animation:honda-soft-scale .7s ease both;}
+.quote-bike-glow{position:absolute;z-index:-1;width:min(78%,440px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--neon-red,#ff3155) 22%,transparent),transparent 68%);filter:blur(12px);}
+.quote-bike-display:before,.quote-bike-display:after{content:"";position:absolute;z-index:-1;width:min(74%,410px);aspect-ratio:1;border:1px solid color-mix(in srgb,var(--neon-red,#ff3155) 25%,transparent);border-radius:50%;animation:honda-ring 5s ease-out infinite;}
+.quote-bike-display:after{animation-delay:2.5s;}
+.quote-bike-display img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 28px 24px #0009);animation:honda-float 5s ease-in-out infinite;}
+.quote-bike-caption{position:absolute;left:8px;bottom:2px;display:grid;gap:5px;padding:10px 14px;border-left:2px solid var(--neon-red,#ff3155);background:linear-gradient(90deg,#0b111ddd,transparent);animation:honda-slide-in .5s ease both;}
+.quote-bike-caption small{font-size:8px;letter-spacing:.2em;color:#8be8ed;font-weight:900;}
+.quote-bike-caption strong{font:800 clamp(17px,2vw,25px) Manrope;color:#fff;}
+.quote-card{position:relative;z-index:2;}
+@media(max-width:800px){
+ .store-model-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+ .model-bike-art{top:35px;bottom:48px;}
+ .quote-layout{grid-template-columns:1fr;gap:22px;padding:25px 16px;}
+ .quote-intro{min-height:0;padding-top:10px;}
+ .quote-bike-display{height:clamp(210px,58vw,310px);margin:4px 0 14px;}
+ .quote-bike-caption{left:0;bottom:0;}
+ .quote-card{width:100%;padding:22px;}
+}
+@media(max-width:430px){.store-model-grid{gap:10px}.store-model-card{min-height:230px}.model-bike-art{padding:4px}.model-card-bottom strong{font-size:14px}}
