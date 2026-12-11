@@ -5,8 +5,9 @@ import requests
 from PIL import Image
 from rembg import remove, new_session
 
-# Imagens de produto obtidas da Sala de Imprensa Honda e de páginas de produto
-# de concessionárias autorizadas. A saída é sempre PNG com canal alfa.
+# Imagens oficiais e imagens de produto Honda. Cada arquivo processado é salvo
+# como PNG com transparência. Uma fonte externa indisponível não pode bloquear
+# a publicação do simulador.
 BASE = "https://cmssaladeimprensa.honda.com.br/sites/default/files/"
 SOURCES = {
     "Pop 110i ES": BASE + "2024-04/Design%20sem%20nome%20%2851%29.png",
@@ -51,6 +52,7 @@ def slug(name):
     return value
 
 cache = {}
+failed = []
 for model, url in SOURCES.items():
     try:
         if url not in cache:
@@ -67,4 +69,12 @@ for model, url in SOURCES.items():
         cache[url].save(output, format="PNG", optimize=True)
         print(f"OK {model}: {output} ({output.stat().st_size} bytes)")
     except Exception as exc:
-        raise RuntimeError(f"Falha ao processar {model} a partir de {url}: {exc}") from exc
+        failed.append((model, url, str(exc)))
+        print(f"::warning::Imagem ignorada para {model}: {exc}")
+
+if failed:
+    print(f"\nAVISO: {len(failed)} imagem(ns) não foram processadas. O site continuará sendo compilado.")
+    for model, url, error in failed:
+        print(f"- {model}: {url} | {error}")
+else:
+    print("\nTodas as imagens foram processadas com sucesso.")
