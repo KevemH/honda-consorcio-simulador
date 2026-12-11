@@ -490,3 +490,5 @@ body{background:#08080b;color:var(--night-white)}
 .storefront .store-consortium-art .consortium-ring{border-color:color-mix(in srgb,var(--brand) 35%,transparent)!important}
 .storefront .store-hero h1 em{ text-shadow:0 0 26px color-mix(in srgb,var(--brand) 45%,transparent)!important}
 @media(max-width:640px){.theme-palette-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-symbol-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.personalization-section{padding:15px}}
+
+.model-bike-placeholder{position:relative;z-index:1;display:grid;justify-items:center;gap:10px;color:var(--brand,#ff2948);filter:drop-shadow(0 10px 18px #0008)}.model-bike-placeholder small{font:800 9px 'DM Sans',sans-serif;letter-spacing:.24em}
