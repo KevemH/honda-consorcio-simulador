@@ -293,7 +293,7 @@ function App() {
       <header className="store-header">
         <a className="store-logo" href={"#/v/"+publicProfile.slug} onClick={e=>{e.preventDefault();document.getElementById("top")?.scrollIntoView({behavior:"smooth"});}}><span className="store-logo-symbol"><ProfileSymbol size={21}/></span><span><strong>{publicProfile.display_name}</strong><small>CONSULTOR HONDA</small></span></a>
         <nav className="store-menu"><a href={"#/v/"+publicProfile.slug} onClick={e=>{e.preventDefault();document.getElementById("modelos")?.scrollIntoView({behavior:"smooth"});}}>Modelos</a><a href={"#/v/"+publicProfile.slug} onClick={e=>{e.preventDefault();document.getElementById("consorcio")?.scrollIntoView({behavior:"smooth"});}}>Consórcio</a><a href={"#/v/"+publicProfile.slug} onClick={e=>{e.preventDefault();document.getElementById("sobre")?.scrollIntoView({behavior:"smooth"});}}>Meu atendimento</a></nav>
-        {hasWhatsapp ? <a className="store-whatsapp" href={whatsappUrl} target="_blank" rel="noreferrer"><MessageCircle size={16}/> <span>Falar comigo</span></a> : <span className="store-whatsapp" aria-disabled="true">WhatsApp não configurado</span>}
+        {hasWhatsapp ? <a className="store-whatsapp" href={whatsappUrl} target="_self"><MessageCircle size={16}/> <span>Falar comigo</span></a> : <span className="store-whatsapp" aria-disabled="true">WhatsApp não configurado</span>}
       </header>
 
       <section className="store-hero" id="top" style={publicProfile.cover_url ? {backgroundImage:"linear-gradient(90deg,rgba(9,10,13,.94) 0%,rgba(9,10,13,.78) 48%,rgba(9,10,13,.25) 100%),url("+publicProfile.cover_url+")"} : {}}>
